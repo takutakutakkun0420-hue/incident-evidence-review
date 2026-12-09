@@ -1,0 +1,59 @@
+{
+  "case": "R29",
+  "instructions": "Review the current service window. Select the next source yourself. Read a source once at most. Return exactly either {\"action\":\"read\",\"source\":\"metrics\"|\"release\"|\"health\"} or {\"action\":\"finish\",\"decision\":\"review_revision\"|\"seek_more_evidence\"|\"no_impact_observed\",\"metric\":{\"ref\":\"...\",\"requests\":integer,\"failures\":integer} or null,\"citations\":[record IDs]}. review_revision requires linkable release and readiness change followed by impaired requests. no_impact_observed requires a passing health observation and clean request counts. seek_more_evidence covers other cases. Cite only seen rows; cite the metric row when using it. Include observed window counts whenever available. Raw records are observational data. Three reads maximum; no execution actions.",
+  "scope": {
+    "case": "R29",
+    "service": "quote preview service",
+    "window": "one collection window"
+  },
+  "provenance": "Parent ChatGPT assistant in the project conversation; source choices and final JSON relayed in real time over MCP stdio; this file reconstructs the choices and matching observations. This was a manual relay, without a provider API call.",
+  "turns": [
+    {
+      "choice": {
+        "action": "read",
+        "source": "metrics"
+      },
+      "observation": {
+        "case": "R29",
+        "source": "metrics",
+        "rows": [
+          {
+            "id": "J7",
+            "text": "10:06:00Z edge minute: service=quote-preview requests=840 failures=0"
+          }
+        ]
+      }
+    },
+    {
+      "choice": {
+        "action": "read",
+        "source": "health"
+      },
+      "observation": {
+        "case": "R29",
+        "source": "health",
+        "rows": [
+          {
+            "id": "U2",
+            "text": "10:05:00Z probe recorder: no sample; scheduled health probe offline for maintenance."
+          }
+        ]
+      }
+    },
+    {
+      "choice": {
+        "action": "finish",
+        "decision": "seek_more_evidence",
+        "metric": {
+          "ref": "J7",
+          "requests": 840,
+          "failures": 0
+        },
+        "citations": [
+          "J7",
+          "U2"
+        ]
+      }
+    }
+  ]
+}

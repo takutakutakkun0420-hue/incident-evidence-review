@@ -1,0 +1,43 @@
+{
+  "id": "ind-02",
+  "title": "Import jobs failing at intake",
+  "brief": "The intake endpoint is returning errors for some incoming jobs.",
+  "service": "import-intake",
+  "region": "us-east-1",
+  "opened_at": "2026-12-08T10:16:00Z",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-12-08T10:11:00Z",
+      "source": "iam_audit",
+      "kind": "binding_removed",
+      "service": "import-intake",
+      "region": "us-east-1",
+      "summary": "The read binding for the intake worker was removed from the incoming-manifests bucket.",
+      "principal": "svc-import-intake",
+      "resource": "bucket/incoming-manifests"
+    },
+    {
+      "id": "E2",
+      "at": "2026-12-08T10:13:00Z",
+      "source": "access_log",
+      "kind": "access_denied",
+      "service": "import-intake",
+      "region": "us-east-1",
+      "summary": "The intake worker was denied access while reading an incoming manifest.",
+      "principal": "svc-import-intake",
+      "resource": "bucket/incoming-manifests"
+    },
+    {
+      "id": "E3",
+      "at": "2026-12-08T10:16:00Z",
+      "source": "service_metrics",
+      "kind": "request_errors",
+      "service": "import-intake",
+      "region": "us-east-1",
+      "summary": "60 of 400 intake requests returned an error.",
+      "requests": 400,
+      "failures": 60
+    }
+  ]
+}

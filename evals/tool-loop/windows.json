@@ -1,0 +1,22 @@
+{
+  "R17": {
+    "service": "order preview service",
+    "metric_service": "order-preview",
+    "workloads": ["preview-canary"],
+    "observations": {
+      "release": [{"id":"A4","text":"10:02:00Z rollout log: preview-canary revision c87 moved from 0 to 10 percent traffic."}],
+      "health": [{"id":"F9","text":"10:04:00Z kubelet: readiness probe timed out on preview-canary revision c87, 4 pods unavailable; previous revision c86 still ready."}],
+      "metrics": [{"id":"K3","text":"10:06:00Z edge minute: service=order-preview requests=1200 failures=96"}]
+    }
+  },
+  "R29": {
+    "service": "quote preview service",
+    "metric_service": "quote-preview",
+    "workloads": ["quote-preview"],
+    "observations": {
+      "release": [{"id":"D8","text":"10:02:00Z delivery audit: rollout paused before traffic shift; serving revision b31 unchanged throughout the collection window."}],
+      "health": [{"id":"U2","text":"10:05:00Z probe recorder: no sample; scheduled health probe offline for maintenance."}],
+      "metrics": [{"id":"J7","text":"10:06:00Z edge minute: service=quote-preview requests=840 failures=0"}]
+    }
+  }
+}

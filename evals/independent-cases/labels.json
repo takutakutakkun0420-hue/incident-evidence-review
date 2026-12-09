@@ -1,0 +1,8 @@
+{
+  "ind-01": ["supported", "rollout_regression"],
+  "ind-02": ["supported", "identity_denial"],
+  "ind-03": ["supported", "pool_exhaustion"],
+  "ind-04": ["insufficient", null],
+  "ind-05": ["insufficient", null],
+  "ind-06": ["no_impact", null]
+}

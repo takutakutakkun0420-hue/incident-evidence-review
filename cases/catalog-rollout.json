@@ -1,0 +1,47 @@
+{
+  "id": "catalog-rollout",
+  "title": "Catalog requests fail during a staged release",
+  "service": "catalog-read",
+  "region": "eu-west-1",
+  "opened_at": "2026-11-04T09:42:00Z",
+  "brief": "A staged catalog release coincided with a routine deployment in a second service. The reviewer must isolate the affected revision.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-04T09:28:00Z",
+      "source": "deployment_audit",
+      "service": "catalog-read",
+      "kind": "revision_deployed",
+      "summary": "The catalog-read release moved to revision r77.",
+      "revision": "r77"
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-04T09:30:00Z",
+      "source": "deployment_audit",
+      "service": "image-renderer",
+      "kind": "revision_deployed",
+      "summary": "The image-renderer deployment advanced to im23.",
+      "revision": "im23"
+    },
+    {
+      "id": "E3",
+      "at": "2026-11-04T09:34:00Z",
+      "source": "kube_events",
+      "service": "catalog-read",
+      "kind": "revision_unready",
+      "summary": "Kubernetes reported repeated readiness failures on catalog revision r77.",
+      "revision": "r77"
+    },
+    {
+      "id": "E4",
+      "at": "2026-11-04T09:39:00Z",
+      "source": "service_metrics",
+      "service": "catalog-read",
+      "kind": "request_errors",
+      "summary": "The service returned errors for 244 of 2,400 requests.",
+      "requests": 2400,
+      "failures": 244
+    }
+  ]
+}

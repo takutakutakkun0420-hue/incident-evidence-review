@@ -1,0 +1,46 @@
+# constraints-pinned.txt — version-pinned dependency constraints for Incident Evidence Review.
+#
+# What this is: exact versions of the 2 direct and 27 transitive dependencies that pip resolved from
+# requirements-mcp.txt and requirements-review.txt in an empty virtual environment on 2026-12-09,
+# and that were then re-installed from this file in a second empty environment.
+# Verified on 2026-12-09 with: CPython 3.12.12, macOS 26.5.1, arm64 (wheel tag macosx_11_0_arm64), pip 25.0.1.
+# Not verified on: Python 3.11, Linux, Windows, x86_64, or any hosted CI runner.
+# Python 3.10 cannot use this file: seven of these versions declare Requires-Python >=3.11.
+#
+# What this is not: a hash-verified lock. It pins versions only. It carries no --hash entries and
+# pip does not check file digests when it is used. pip, setuptools and wheel are not pinned here.
+#
+# The declared direct requirements stay in requirements-mcp.txt and requirements-review.txt.
+# Use:  python -m pip install -c constraints-pinned.txt -r requirements-mcp.txt -r requirements-review.txt
+#
+# In the entries below, "# binary" marks a package installed from a platform-specific wheel; other
+# platforms get a different file. "# direct" marks a requirement declared in the two requirement files.
+annotated-types==0.8.0
+anyio==4.16.0
+attrs==26.1.0
+certifi==2026.11.20
+cffi==2.1.1  # binary
+click==8.5.1
+cryptography==50.0.0  # direct, binary
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+httpx-sse==0.4.3
+idna==3.21
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+mcp==1.29.0  # direct
+pycparser==3.12
+pydantic==2.14.4
+pydantic-core==2.50.5  # binary
+pydantic-settings==2.16.4
+pyjwt==2.15.1
+python-dotenv==1.2.4
+python-multipart==0.0.34
+referencing==0.37.0
+rpds-py==2026.9.1  # binary
+sse-starlette==3.7.1
+starlette==1.10.0
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+uvicorn==0.56.0

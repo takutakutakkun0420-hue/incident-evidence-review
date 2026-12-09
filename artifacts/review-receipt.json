@@ -1,0 +1,12 @@
+{
+  "scope": "local review receipt simulation, disposable keys, no cloud operation",
+  "outcomes": {
+    "signed": "recorded",
+    "retry": "already_recorded",
+    "expired": "invalid_time_window",
+    "changed_case": "proposal_mismatch",
+    "ambiguous": "no_supported_proposal"
+  },
+  "stored_work_items": 1,
+  "audit_events": 5
+}

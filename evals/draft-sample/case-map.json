@@ -1,0 +1,7 @@
+{
+  "R-172": "checkout-rollout",
+  "R-620": "mixed-signals",
+  "R-501": "wrong-service-policy",
+  "R-290": "catalog-healthy",
+  "R-408": "silent-monitor"
+}

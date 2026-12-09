@@ -1,0 +1,59 @@
+{
+  "id": "mixed-signals",
+  "title": "Two explanations fit settlement failures",
+  "service": "settlement-api",
+  "region": "ap-northeast-1",
+  "opened_at": "2026-11-18T09:42:00Z",
+  "brief": "A rollout and database pressure overlapped. Determine whether the packet can isolate one explanation.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-18T09:28:00Z",
+      "source": "deployment_audit",
+      "service": "settlement-api",
+      "kind": "revision_deployed",
+      "summary": "The settlement API received revision s42.",
+      "revision": "s42"
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-18T09:30:00Z",
+      "source": "pool_metrics",
+      "service": "settlement-api",
+      "kind": "pool_saturated",
+      "summary": "The settlement pool had 75 of 75 active slots and 30 waiters.",
+      "pool": "settlement-writer",
+      "in_use": 75,
+      "capacity": 75,
+      "waiters": 30
+    },
+    {
+      "id": "E3",
+      "at": "2026-11-18T09:32:00Z",
+      "source": "kube_events",
+      "service": "settlement-api",
+      "kind": "revision_unready",
+      "summary": "Settlement pods on revision s42 failed readiness.",
+      "revision": "s42"
+    },
+    {
+      "id": "E4",
+      "at": "2026-11-18T09:36:00Z",
+      "source": "application_log",
+      "service": "settlement-api",
+      "kind": "acquire_timeout",
+      "summary": "The application timed out acquiring settlement-writer connections.",
+      "pool": "settlement-writer"
+    },
+    {
+      "id": "E5",
+      "at": "2026-11-18T09:41:00Z",
+      "source": "service_metrics",
+      "service": "settlement-api",
+      "kind": "request_errors",
+      "summary": "Service metrics recorded 219 errors across 1,930 requests.",
+      "requests": 1930,
+      "failures": 219
+    }
+  ]
+}

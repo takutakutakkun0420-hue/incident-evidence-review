@@ -1,0 +1,38 @@
+{
+  "id": "single-source",
+  "title": "Release details are copied into an application log",
+  "service": "fulfillment-api",
+  "region": "eu-west-1",
+  "opened_at": "2026-11-17T09:42:00Z",
+  "brief": "An application log repeats a release-controller message and a pod failure. Check whether independent systems corroborate the narrative.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-17T09:29:00Z",
+      "source": "application_log",
+      "service": "fulfillment-api",
+      "kind": "revision_deployed",
+      "summary": "The app logged an unverified message about revision f12.",
+      "revision": "f12"
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-17T09:34:00Z",
+      "source": "application_log",
+      "service": "fulfillment-api",
+      "kind": "revision_unready",
+      "summary": "The app logged a copied readiness warning for f12.",
+      "revision": "f12"
+    },
+    {
+      "id": "E3",
+      "at": "2026-11-17T09:39:00Z",
+      "source": "service_metrics",
+      "service": "fulfillment-api",
+      "kind": "request_errors",
+      "summary": "Edge metrics recorded 86 failed fulfillment requests out of 860.",
+      "requests": 860,
+      "failures": 86
+    }
+  ]
+}

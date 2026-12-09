@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#133e38">
+  <title>Incident Evidence Review</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #1c2a26;
+  --muted: #53635b;
+  --line: #d5dbd2;
+  --paper: #fafaf6;
+  --index: #eff1ea;
+  --forest: #163f35;
+  --focus: #bd650c;
+  --sans: "Inter", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --serif: "Source Serif 4", "Georgia", "Times New Roman", serif;
+  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, select, summary { cursor: pointer; }
+button { touch-action: manipulation; }
+a { color: var(--forest); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.sr-only, .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.skip-link:focus { position: fixed; z-index: 30; top: .5rem; left: .5rem; padding: .5rem 1rem; background: white; }
+.app-header { background: #173b33; color: #fbfff7; display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 32px; gap: 14px; position: relative; z-index: 2; }
+.brand, .dataset-tag { display: flex; align-items: center; }
+.brand { gap: 13px; font-weight: 640; letter-spacing: -.025em; font-size: 20px; line-height: 1.2; }
+.brand-mark { width: 30px; height: 30px; border: 1px solid #95bcb0; border-radius: 5px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-left: 6px; gap: 3px; }
+.brand-mark i { height: 2px; width: 15px; background: #cbe8ce; }
+.brand-mark i:nth-child(2) { width: 11px; } .brand-mark i:last-child { width: 6px; }
+.dataset-tag { font: 11px/1.3 var(--mono); color: #d3e4d9; gap: 8px; white-space: nowrap; }
+.dataset-tag > span { border: 1px solid #bcd0bf; width: 8px; height: 8px; transform: rotate(45deg); }
+.shell { display: grid; grid-template-columns: clamp(235px, 23vw, 308px) minmax(0, 1fr); min-height: calc(100vh - 64px); }
+.case-index { background: var(--index); border-right: 1px solid var(--line); padding: 30px 15px 32px; align-self: start; position: sticky; top: 0; height: 100vh; overflow: auto; scrollbar-width: thin; }
+.index-head { display: flex; align-items: center; gap: 9px; padding: 0 8px 18px; }
+.index-head h2 { font-size: 18px; font-weight: 650; letter-spacing: -.035em; margin: 0; }
+.count { font: 11px var(--mono); background: #e0e6da; color: #46574a; padding: 4px 6px; border-radius: 4px; }
+.field { display: flex; align-items: center; }
+.search-box { background: #fafbf8; border: 1px solid #c6cfc2; border-radius: 5px; padding: 0 10px; gap: 9px; margin: 0 8px; }
+.search-icon { width: 12px; height: 12px; border: 1.7px solid #697a6b; border-radius: 50%; position: relative; flex: none; }
+.search-icon::after { content: ""; position: absolute; right: -4px; bottom: -2px; width: 5px; height: 1.6px; background: #697a6b; transform: rotate(45deg); }
+.field input { width: 100%; min-width: 0; background: transparent; border: 0; padding: 9px 2px; font-size: 13px; }
+.field input:focus-visible { outline-offset: 0; }
+.filter-box { justify-content: space-between; margin: 12px 8px 17px; gap: 7px; font-size: 12px; color: #4f6053; }
+.filter-box select { font-size: 12px; background: #f7f8f3; border: 1px solid #c9d2c6; border-radius: 4px; max-width: 158px; padding: 5px; }
+.case-list { display: grid; gap: 4px; }
+.case-option { width: 100%; display: block; text-align: left; padding: 12px 12px 13px; border: 1px solid transparent; border-radius: 6px; background: transparent; line-height: 1.32; }
+.case-option:hover { background: #e4e9df; }
+.case-option[aria-current="true"] { background: #fcfcf8; border-color: #b7c9b8; box-shadow: inset 3px 0 0 #346c54; }
+.case-option-top { display: flex; align-items: center; gap: 6px; color: #55665a; font: 10.5px/1.4 var(--mono); overflow-wrap: anywhere; }
+.case-option strong { display: block; margin-top: 5px; font-size: 13px; font-weight: 610; color: #26362e; }
+.dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; flex: none; background: #547b64; }
+.dot.insufficient { background: #a5661d; }
+.dot.no_impact { background: #f8faf6; border: 1px solid #6a7c70; }
+.empty-list { padding: 15px 9px; color: var(--muted); font-size: 13px; }
+main { width: 100%; max-width: 1440px; margin-inline: auto; padding: clamp(28px,3.3vw,58px) clamp(26px,4.4vw,85px) 64px; min-width: 0; }
+main:focus:not(:focus-visible) { outline: none; }
+.case-header { padding-bottom: 22px; }
+.case-meta, .context-line, .cites, .section-head, .card-heading { display: flex; align-items: center; }
+.case-meta { flex-wrap: wrap; gap: 9px; color: #506658; font: 11px/1.45 var(--mono); }
+.case-file { text-transform: uppercase; font-weight: 700; letter-spacing: .07em; }
+.meta-divider { color: #a5b1a2; }
+.case-id { overflow-wrap: anywhere; }
+h1, .section-head h2 { font-family: var(--serif); font-weight: 400; }
+h1 { margin: 9px 0; font-size: clamp(34px, 3.4vw, 56px); line-height: 1.06; letter-spacing: -.045em; text-wrap: pretty; overflow-wrap: anywhere; }
+.brief { color: #415248; line-height: 1.55; max-width: 88ch; margin: 0; font-size: clamp(14px, 1.1vw, 16px); }
+.context-line { flex-wrap: wrap; gap: 7px 20px; margin: 12px 0 0; font: 11px/1.5 var(--mono); color: #536459; }
+.context-line b { font-family: var(--sans); font-weight: 650; color: #46574c; margin-right: 5px; }
+.report-grid { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(190px,1fr); gap: 12px; }
+.finding-card,.next-card { border-radius: 8px; padding: clamp(16px,1.6vw,25px); min-width: 0; }
+.finding-card { color: #163a30; background: #e1ecdf; border: 1px solid #b9d1bb; }
+.finding-card.insufficient { background: #f4ead6; border-color: #decbab; color: #533e1b; }
+.finding-card.no_impact { background: #e7ede7; border-color: #c8d4c9; }
+.next-card { background: #f5f5ee; border: 1px solid var(--line); }
+.card-heading { justify-content: space-between; gap: 7px; }
+.card-heading h2 { margin: 0; font-size: 12px; font-weight: 650; }
+.engine-tag { color: #425a49; font: 9.5px/1.35 var(--mono); }
+.corner-arrow { font: 20px/1 var(--sans); color: #6e816e; }
+.outcome { display: inline-flex; align-items: center; gap: 6px; margin: 18px 0 5px; font: 10px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .035em; }
+.outcome::before { content: ""; border-radius: 50%; background: currentColor; width: 6px; height: 6px; }
+.finding-card h3 { font: 400 clamp(24px,2.1vw,34px)/1.08 var(--serif); letter-spacing: -.035em; color: inherit; margin: 0; }
+.finding-summary,.next-card > p { margin: 10px 0 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.next-card > p { color: #394b3d; margin-top: 18px; font-size: 14px; }
+.cites { gap: 5px; flex-wrap: wrap; margin-top: 14px; }
+.cites > span { font-size: 11px; margin-right: 2px; }
+.ref { font: 11px/1.3 var(--mono); color: inherit; background: #ffffff80; border: 1px solid #94ae99; border-radius: 4px; padding: 3px 6px; }
+.ref:hover { background: white; }
+.rationale-panel { margin-top: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 5px; background: #f7f8f2; font-size: 12px; }
+.rationale-panel summary { font-weight: 600; color: #425546; }
+.rationale-panel p { margin: 8px 0 1px; max-width: 100ch; line-height: 1.6; }
+.timeline-section,.handoff { margin-top: 27px; }
+.section-head { justify-content: space-between; gap: 8px; }
+.section-head h2 { margin: 0; font-size: clamp(25px,2vw,34px); letter-spacing: -.04em; line-height: 1.2; }
+.section-head > span,.time-note { color: var(--muted); font: 11px/1.5 var(--mono); }
+.time-note { margin: 4px 0 11px; }
+.timeline { margin: 0; padding: 0; list-style: none; border-top: 1px solid #bdc9bc; }
+.evidence-row { display: grid; grid-template-columns: 60px minmax(0,1fr); gap: 16px; padding: 13px 10px; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; scroll-margin-top: 16px; }
+.evidence-row.cited { border-left-color: #6b9479; }
+.evidence-row.ref-focus { background: #e4eedd; border-left-color: var(--forest); }
+.time-block time { display: block; font: 11px/1.5 var(--mono); color: #3c5244; }
+.evidence-id { font: 10px/1.5 var(--mono); color: var(--muted); }
+.evidence-meta { display: flex; gap: 3px 8px; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; font-size: 12px; }
+.evidence-meta strong { font-weight: 650; }
+.evidence-service { color: #5b6b61; font: 10.5px/1.4 var(--mono); }
+.cited-tag { border: 1px solid #b5cbb3; color: #315a3d; background: #eef4e9; border-radius: 3px; padding: 0 4px; font-size: 10px; }
+.evidence-row p { margin: 3px 0 0; color: #3c4a40; font-size: 13px; overflow-wrap: anywhere; }
+.handoff { padding: 21px; border: 1px solid #c9d4c6; border-radius: 8px; background: #f1f3eb; }
+.handoff-fields { display: grid; grid-template-columns: minmax(135px,.8fr) minmax(195px,1.7fr); gap: 14px; margin-top: 17px; }
+.review-field { display: block; font-size: 12px; font-weight: 650; }
+.review-field select,.review-field textarea { display: block; width: 100%; margin-top: 6px; border: 1px solid #b9c5b5; border-radius: 4px; padding: 8px 10px; background: #fdfefb; font: 13px/1.35 var(--sans); }
+.review-field textarea { resize: vertical; min-height: 58px; }
+.optional { color: var(--muted); font-weight: 400; }
+.review-help { font-size: 12px; color: var(--muted); margin: 10px 0 15px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.actions button,.mobile-open { border: 1px solid var(--forest); border-radius: 4px; background: var(--forest); color: #fcfff9; padding: 8px 12px; font-size: 12px; font-weight: 620; }
+.actions .secondary,.mobile-open { background: #fafbf7; color: var(--forest); border-color: #b5c4b3; }
+.actions button:hover,.mobile-open:hover { filter: brightness(.92); }
+#action-feedback { color: #365741; font-size: 12px; }
+.mobile-open,.close-index,.drawer-shade { display: none; }
+.status-panel { padding: 22px; background: #f2f4ed; border: 1px solid var(--line); border-radius: 6px; }
+.status-panel h1 { font: 500 24px var(--serif); }
+.status-panel p,.no-script { color: var(--muted); }
+@media (min-width: 1600px) { main { max-width: 1250px; } }
+@media (max-width: 980px) {
+  .shell { grid-template-columns: 224px minmax(0,1fr); }
+  main { padding-inline: 24px; }
+  .report-grid { grid-template-columns: minmax(0,1.5fr) minmax(155px,1fr); }
+}
+@media (max-width: 760px) {
+  .app-header { min-height: 53px; padding: 0 16px; }
+  .brand { gap: 8px; font-size: 16px; }
+  .brand-mark { width: 25px; height: 25px; padding-left: 4px; }
+  .dataset-tag { font-size: 9px; gap: 4px; }
+  .shell { display: block; min-height: calc(100vh - 53px); }
+  .case-index { display: none; position: fixed; z-index: 6; inset: 0 auto 0 0; width: min(315px, 87vw); height: 100%; height: 100dvh; padding-top: 22px; box-shadow: 12px 0 45px #15251930; }
+  .case-index.open { display: block; }
+  .drawer-shade { display: block; position: fixed; z-index: 5; inset: 0; background: #182d24a3; border: 0; padding: 0; }
+  .close-index { display: grid; place-content: center; width: 30px; height: 30px; padding: 0; margin-left: auto; background: transparent; border: 1px solid #b6c4b4; border-radius: 4px; font-size: 21px; }
+  main { padding: 16px 17px 40px; }
+  .mobile-open { display: inline-flex; gap: 7px; align-items: center; margin-bottom: 15px; padding: 6px 9px; }
+  .case-header { padding-bottom: 16px; }
+  h1 { font-size: clamp(31px, 7.7vw, 45px); }
+  .report-grid { grid-template-columns: minmax(0,1.5fr) minmax(150px,1fr); }
+}
+@media (max-width: 545px) {
+  .report-grid,.handoff-fields { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .finding-card,.next-card,.handoff { padding: 15px; }
+  .next-card > p { margin-top: 6px; }
+  .outcome { margin-top: 12px; }
+  .finding-card h3 { font-size: 26px; }
+  .timeline-section,.handoff { margin-top: 21px; }
+  .evidence-row { grid-template-columns: 52px minmax(0,1fr); gap: 7px; padding-inline: 5px; }
+  .case-meta,.context-line { font-size: 10px; }
+  .context-line { gap: 3px 11px; }
+  .section-head > span { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+.record-fields { margin-top: 4px; color: var(--muted); font-size: 11px; }
+.record-fields summary { width: fit-content; }
+.record-fields dl { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 2px 12px; width: fit-content; max-width: 100%; margin: 5px 0 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 4px; background: #f3f5ef; font: 11px/1.45 var(--mono); }
+.record-fields dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.gap-panel { margin-top: 10px; padding: 14px 16px; border: 1px solid #c2cdbf; border-radius: 6px; background: #f2f5ed; }
+.gap-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.gap-head h2 { font-size: 14px; font-weight: 650; line-height: 1.3; margin: 0; }
+.gap-head p { font-size: 12px; color: var(--muted); margin: 4px 0 0; max-width: 58ch; }
+.gap-control { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 0 0 auto; max-width: 100%; color: var(--muted); font-size: 11px; }
+.gap-control select { max-width: 100%; padding: 5px; border: 1px solid #b6c5b3; border-radius: 4px; background: #fcfdf9; font-size: 12px; color: var(--ink); }
+.gap-result { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.gap-comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.gap-outcome { display: grid; align-content: start; gap: 2px; padding-left: 10px; border-left: 2px solid #aec1ae; }
+.gap-outcome:nth-child(2) { border-color: #466e54; }
+.gap-outcome span,.gap-outcome small { font-size: 11px; color: var(--muted); }
+.gap-outcome strong { font-size: 13px; }
+.gap-cites { margin-top: 10px; }
+.gap-cites .no-refs { color: var(--muted); }
+@media (max-width: 545px) {
+  .gap-head { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .gap-control { flex-direction: row; align-items: center; gap: 8px; }
+  .gap-control select { min-width: 0; flex: 1; }
+}
+.draft-audit { margin-top: 17px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 6px; background: #f3f5ee; }
+.draft-audit > summary { font-size: 14px; font-weight: 650; color: #344c3d; }
+.audit-context { margin: 7px 0 10px; font: 11px/1.5 var(--mono); color: var(--muted); }
+.audit-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.audit-version { background: #fcfdf9; border: 1px solid var(--line); border-radius: 5px; padding: 13px; min-width: 0; }
+.audit-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 7px; }
+.audit-heading h3 { font-size: 14px; margin: 0; }
+.gate-result { padding: 3px 5px; border-radius: 3px; font: 10px/1.3 var(--mono); }
+.gate-result.accepted { color: #315b3e; background: #e4efdf; }
+.gate-result.rejected { color: #75491e; background: #f5e5cd; }
+.audit-label { font-size: 11px; color: var(--muted); margin: 12px 0 2px; }
+.audit-disposition,.audit-question { font-size: 13px; line-height: 1.5; }
+.audit-question,.audit-conflict { margin: 0; overflow-wrap: anywhere; }
+.audit-conflict { color: #765025; font-size: 11px; }
+.audit-observations { font-size: 12px; margin-top: 9px; }
+.audit-observations summary { color: var(--muted); }
+.audit-observations ul { list-style: none; padding: 0; margin: 0; }
+.audit-observations li { border-top: 1px solid var(--line); padding: 7px 0; overflow-wrap: anywhere; }
+@media (max-width: 545px) { .audit-grid { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#reading-pane">Skip to case</a>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Incident Evidence Review</span>
+    </div>
+    <span class="dataset-tag"><span aria-hidden="true"></span>Synthetic dataset</span>
+  </header>
+  <div class="shell">
+    <button class="drawer-shade" id="drawer-shade" aria-label="Close case index" hidden></button>
+    <aside class="case-index" id="case-index" aria-label="Case index">
+      <div class="index-head"><h2>Case index</h2><span class="count" id="case-count">—</span><button class="close-index" id="close-index" type="button" aria-label="Close case index">×</button></div>
+      <label class="field search-box">
+        <span class="search-icon" aria-hidden="true"></span>
+        <span class="sr-only">Search cases by title, service or ID</span>
+        <input type="search" id="case-search" autocomplete="off" placeholder="Find a case…">
+      </label>
+      <label class="field filter-box">
+        <span>Outcome</span>
+        <select id="case-filter">
+          <option value="">All outcomes</option>
+          <option value="supported">Hypothesis supported</option>
+          <option value="insufficient">Insufficient evidence</option>
+          <option value="no_impact">No observed impact</option>
+        </select>
+      </label>
+      <nav id="case-list" class="case-list" aria-label="Cases"></nav>
+    </aside>
+    <main id="reading-pane" tabindex="-1">
+      <button class="mobile-open" id="open-index" type="button" aria-controls="case-index" aria-expanded="false"><span aria-hidden="true">☰</span> Case index</button>
+      <div id="status-panel" class="status-panel" role="status"><h1>Loading cases…</h1></div>
+      <article id="case-detail" hidden>
+        <header class="case-header">
+          <div class="case-meta" id="case-meta"></div>
+          <h1 id="case-title"></h1>
+          <p class="brief" id="case-brief"></p>
+          <div class="context-line" id="case-context"></div>
+        </header>
+        <div class="report-grid">
+          <section class="finding-card" aria-labelledby="finding-label">
+            <div class="card-heading"><h2 id="finding-label">System assessment</h2><span class="engine-tag">Deterministic</span></div>
+            <p class="outcome" id="case-outcome"></p>
+            <h3 id="case-hypothesis"></h3>
+            <p id="case-summary" class="finding-summary"></p>
+            <div class="cites" id="case-citations"></div>
+          </section>
+          <section class="next-card" aria-labelledby="next-label">
+            <div class="card-heading"><h2 id="next-label">Next verification</h2><span class="corner-arrow" aria-hidden="true">↗</span></div>
+            <p id="case-next-step"></p>
+          </section>
+        </div>
+        <details class="rationale-panel"><summary>Assessment rationale</summary><p id="case-rationale"></p></details>
+        <section class="gap-panel" id="gap-panel" aria-labelledby="gap-label" hidden>
+          <div class="gap-head">
+            <div><h2 id="gap-label">Test an evidence gap</h2><p>Preview the assessment with one record withheld. The original case stays available.</p></div>
+            <label class="gap-control"><span>Withhold one record</span><select id="gap-record"></select></label>
+          </div>
+          <div id="gap-result" class="gap-result" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+        </section>
+        <section class="timeline-section" aria-labelledby="timeline-label">
+          <div class="section-head"><h2 id="timeline-label">Evidence timeline</h2><span id="evidence-count"></span></div>
+          <p class="time-note" id="timeline-time-note">UTC · oldest first</p>
+          <ol id="evidence-list" class="timeline"></ol>
+        </section>
+        <details class="draft-audit" id="draft-audit" hidden>
+          <summary>Compare two AI drafts</summary>
+          <p class="audit-context">Recorded ChatGPT drafts · same synthetic input</p>
+          <div class="audit-grid" id="draft-versions"></div>
+        </details>
+        <section class="handoff" aria-labelledby="handoff-label">
+          <div class="section-head"><h2 id="handoff-label">Reviewer handoff</h2><span>Browser-local</span></div>
+          <div class="handoff-fields">
+            <label class="review-field">Human decision
+              <select id="review-decision">
+                <option value="pending">Pending review</option>
+                <option value="accepted">Accept assessment</option>
+                <option value="more_evidence">Request more evidence</option>
+              </select>
+            </label>
+            <label class="review-field">Review note <span class="optional">(optional)</span><textarea id="review-note" rows="2" maxlength="1000" placeholder="What should the next operator verify?"></textarea></label>
+          </div>
+          <p class="review-help" id="review-help">Your decision stays in this browser. Export it with the evidence and system assessment.</p>
+          <div class="actions"><button type="button" id="copy-report">Copy handoff</button><button type="button" id="download-report" class="secondary">Download Markdown</button><span id="action-feedback" role="status"></span></div>
+        </section>
+      </article>
+    </main>
+  </div>
+  <noscript><style>.shell{display:none}.static-case{max-width:48rem;margin:3rem auto;padding:1rem 2rem}.static-case li{margin:1rem 0}</style><main class='static-case'><h1>Checkout failures after a canary release</h1><p>A rollout regression is a supported working hypothesis.</p><ol><li><b>E2 · 09:30 UTC</b> &nbsp; The release controller advanced checkout-api from r184 to r185.</li><li><b>E3 · 09:33 UTC</b> &nbsp; Pods carrying revision r185 failed the HTTP readiness check.</li><li><b>E4 · 09:37 UTC</b> &nbsp; Edge metrics recorded 153 failed requests out of 1,800 checkout requests.</li></ol><p>Compare readiness and request failures by revision before deciding whether to change rollout state.</p><p>Enable JavaScript in a browser to explore all cases.</p></main></noscript>
+  <script>window.INCIDENT_DEMO={"cases":[{"case":{"id":"billing-policy","title":"Invoice exports lose access to their document store","service":"billing-export","region":"ap-northeast-1","opened_at":"2026-11-05T09:42:00Z","brief":"Finance users reported failed invoice exports. A region-wide storage alert also appeared in the operator channel.","evidence":[{"id":"E1","at":"2026-11-05T09:28:00Z","source":"iam_audit","service":"billing-export","kind":"binding_removed","summary":"The billing-export identity lost read access to the invoice archive.","principal":"billing-export-sa","resource":"invoice-archive"},{"id":"E2","at":"2026-11-05T09:33:00Z","source":"access_log","service":"billing-export","kind":"access_denied","summary":"The storage access log denied billing-export-sa a read on invoice-archive.","principal":"billing-export-sa","resource":"invoice-archive"},{"id":"E3","at":"2026-11-05T09:35:00Z","source":"operator_note","service":"billing-export","kind":"note","summary":"An operator mentioned an unrelated storage maintenance bulletin."},{"id":"E4","at":"2026-11-05T09:39:00Z","source":"service_metrics","service":"billing-export","kind":"request_errors","summary":"The export API returned 80 errors across 700 requests.","requests":700,"failures":80}]},"analysis":{"case_id":"billing-policy","disposition":"supported","hypothesis":"identity_denial","summary":"A workload access-policy change is a supported working hypothesis.","evidence_ids":["E1","E2","E4"],"next_step":"Review the intended principal and resource with the service owner and inspect the effective access policy.","rationale":"An audited binding removal precedes a denial for the same principal and resource. Service metrics then show failed requests."},"counterfactuals":{"E1":{"case_id":"billing-policy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E2","E4"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E2":{"case_id":"billing-policy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E4"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E3":{"case_id":"billing-policy","disposition":"supported","hypothesis":"identity_denial","summary":"A workload access-policy change is a supported working hypothesis.","evidence_ids":["E1","E2","E4"],"next_step":"Review the intended principal and resource with the service owner and inspect the effective access policy.","rationale":"An audited binding removal precedes a denial for the same principal and resource. Service metrics then show failed requests."},"E4":{"case_id":"billing-policy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E2"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."}}},{"case":{"id":"catalog-healthy","title":"Catalog page has a lone support report","service":"catalog-web","region":"ap-northeast-1","opened_at":"2026-11-12T09:42:00Z","brief":"Support received one report about an old catalog URL. The question is limited to the observed service window.","evidence":[{"id":"E1","at":"2026-11-12T09:36:00Z","source":"synthetic_probe","service":"catalog-web","kind":"probe_passed","summary":"Four of four catalog smoke journeys completed successfully.","attempts":4,"successes":4},{"id":"E2","at":"2026-11-12T09:39:00Z","source":"operator_note","service":"catalog-web","kind":"note","summary":"A single customer reported a retired link without a time or request identifier."},{"id":"E3","at":"2026-11-12T09:40:00Z","source":"service_metrics","service":"catalog-web","kind":"requests_healthy","summary":"Catalog request metrics show zero failures across 1,640 requests.","requests":1640,"failures":0}]},"analysis":{"case_id":"catalog-healthy","disposition":"no_impact","hypothesis":"healthy","summary":"Two independent observations show no impact in the sampled window.","evidence_ids":["E1","E3"],"next_step":"Continue normal monitoring and recheck if fresh customer-impact signals appear.","rationale":"In-scope request metrics and a separate synthetic probe both show successful traffic. This conclusion applies only to the observed scope and interval."},"counterfactuals":{"E1":{"case_id":"catalog-healthy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"A healthy conclusion requires recent service metrics and independent successful probes with no conflicting failure signal."},"E2":{"case_id":"catalog-healthy","disposition":"no_impact","hypothesis":"healthy","summary":"Two independent observations show no impact in the sampled window.","evidence_ids":["E1","E3"],"next_step":"Continue normal monitoring and recheck if fresh customer-impact signals appear.","rationale":"In-scope request metrics and a separate synthetic probe both show successful traffic. This conclusion applies only to the observed scope and interval."},"E3":{"case_id":"catalog-healthy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"A healthy conclusion requires recent service metrics and independent successful probes with no conflicting failure signal."}},"draft_audit":{"v1":{"disposition":"no_impact","accepted":true,"review_question":"Did the four smoke journeys and the measured requests cover the catalog paths under review?","observations":[{"evidence_id":"E1","interpretation":"At 09:36 UTC all four catalog smoke journeys completed successfully."},{"evidence_id":"E3","interpretation":"At 09:40 UTC catalog metrics showed zero failures among 1,640 requests."}]},"v2":{"disposition":"no_impact","accepted":true,"review_question":"Which catalog routes did the four smoke journeys and the request metrics cover?","observations":[{"evidence_id":"E1","interpretation":"At 09:36 UTC an independent synthetic probe completed all four catalog smoke journeys."},{"evidence_id":"E3","interpretation":"At 09:40 UTC catalog-web metrics showed zero failures across 1,640 requests."}]}}},{"case":{"id":"catalog-rollout","title":"Catalog requests fail during a staged release","service":"catalog-read","region":"eu-west-1","opened_at":"2026-11-04T09:42:00Z","brief":"A staged catalog release coincided with a routine deployment in a second service. The reviewer must isolate the affected revision.","evidence":[{"id":"E1","at":"2026-11-04T09:28:00Z","source":"deployment_audit","service":"catalog-read","kind":"revision_deployed","summary":"The catalog-read release moved to revision r77.","revision":"r77"},{"id":"E2","at":"2026-11-04T09:30:00Z","source":"deployment_audit","service":"image-renderer","kind":"revision_deployed","summary":"The image-renderer deployment advanced to im23.","revision":"im23"},{"id":"E3","at":"2026-11-04T09:34:00Z","source":"kube_events","service":"catalog-read","kind":"revision_unready","summary":"Kubernetes reported repeated readiness failures on catalog revision r77.","revision":"r77"},{"id":"E4","at":"2026-11-04T09:39:00Z","source":"service_metrics","service":"catalog-read","kind":"request_errors","summary":"The service returned errors for 244 of 2,400 requests.","requests":2400,"failures":244}]},"analysis":{"case_id":"catalog-rollout","disposition":"supported","hypothesis":"rollout_regression","summary":"A rollout regression is a supported working hypothesis.","evidence_ids":["E1","E3","E4"],"next_step":"Compare readiness and request failures by revision before deciding whether to change rollout state.","rationale":"A deployment audit precedes a readiness failure on the same revision. Service metrics then show failed requests."},"counterfactuals":{"E1":{"case_id":"catalog-rollout","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E3","E4"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E2":{"case_id":"catalog-rollout","disposition":"supported","hypothesis":"rollout_regression","summary":"A rollout regression is a supported working hypothesis.","evidence_ids":["E1","E3","E4"],"next_step":"Compare readiness and request failures by revision before deciding whether to change rollout state.","rationale":"A deployment audit precedes a readiness failure on the same revision. Service metrics then show failed requests."},"E3":{"case_id":"catalog-rollout","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E4"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E4":{"case_id":"catalog-rollout","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."}}},{"case":{"id":"checkout-pool","title":"Checkout workers queue for database connections","service":"checkout-worker","region":"ap-northeast-1","opened_at":"2026-11-08T09:42:00Z","brief":"Checkout latency rose after a busy period. The application and the connection pool are monitored independently.","evidence":[{"id":"E1","at":"2026-11-08T09:30:00Z","source":"pool_metrics","service":"checkout-worker","kind":"pool_saturated","summary":"All 40 writer connections were in use; 18 checkout requests were waiting.","pool":"orders-writer","in_use":40,"capacity":40,"waiters":18},{"id":"E2","at":"2026-11-08T09:32:00Z","source":"operator_note","service":"checkout-worker","kind":"note","summary":"Traffic was higher than the previous hour; no traffic forecast accompanies the snapshot."},{"id":"E3","at":"2026-11-08T09:34:00Z","source":"application_log","service":"checkout-worker","kind":"acquire_timeout","summary":"The checkout worker timed out acquiring a connection from orders-writer.","pool":"orders-writer"},{"id":"E4","at":"2026-11-08T09:38:00Z","source":"service_metrics","service":"checkout-worker","kind":"request_errors","summary":"The checkout endpoint recorded 103 failed requests out of 1,200.","requests":1200,"failures":103}]},"analysis":{"case_id":"checkout-pool","disposition":"supported","hypothesis":"pool_exhaustion","summary":"Connection pool exhaustion is a supported working hypothesis.","evidence_ids":["E1","E3","E4"],"next_step":"Compare connection hold time and request concurrency with a known-good interval before changing pool limits.","rationale":"Pool telemetry shows high occupancy and queued clients before the application reports checkout timeouts for the same pool. Service metrics then show failed requests."},"counterfactuals":{"E1":{"case_id":"checkout-pool","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E3","E4"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E2":{"case_id":"checkout-pool","disposition":"supported","hypothesis":"pool_exhaustion","summary":"Connection pool exhaustion is a supported working hypothesis.","evidence_ids":["E1","E3","E4"],"next_step":"Compare connection hold time and request concurrency with a known-good interval before changing pool limits.","rationale":"Pool telemetry shows high occupancy and queued clients before the application reports checkout timeouts for the same pool. Service metrics then show failed requests."},"E3":{"case_id":"checkout-pool","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E4"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E4":{"case_id":"checkout-pool","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."}}},{"case":{"id":"checkout-rollout","title":"Checkout failures after a canary release","service":"checkout-api","region":"ap-northeast-1","opened_at":"2026-11-03T09:42:00Z","brief":"During morning checkout traffic, the on-call team received both a slow-payment notification and a release update. Identify which observations justify a working hypothesis.","evidence":[{"id":"E1","at":"2026-11-03T09:25:00Z","source":"operator_note","service":"checkout-api","kind":"note","summary":"A payment partner reported increased latency in a different region."},{"id":"E2","at":"2026-11-03T09:30:00Z","source":"deployment_audit","service":"checkout-api","kind":"revision_deployed","summary":"The release controller advanced checkout-api from r184 to r185.","revision":"r185"},{"id":"E3","at":"2026-11-03T09:33:00Z","source":"kube_events","service":"checkout-api","kind":"revision_unready","summary":"Pods carrying revision r185 failed the HTTP readiness check.","revision":"r185"},{"id":"E4","at":"2026-11-03T09:37:00Z","source":"service_metrics","service":"checkout-api","kind":"request_errors","summary":"Edge metrics recorded 153 failed requests out of 1,800 checkout requests.","requests":1800,"failures":153}]},"analysis":{"case_id":"checkout-rollout","disposition":"supported","hypothesis":"rollout_regression","summary":"A rollout regression is a supported working hypothesis.","evidence_ids":["E2","E3","E4"],"next_step":"Compare readiness and request failures by revision before deciding whether to change rollout state.","rationale":"A deployment audit precedes a readiness failure on the same revision. Service metrics then show failed requests."},"counterfactuals":{"E1":{"case_id":"checkout-rollout","disposition":"supported","hypothesis":"rollout_regression","summary":"A rollout regression is a supported working hypothesis.","evidence_ids":["E2","E3","E4"],"next_step":"Compare readiness and request failures by revision before deciding whether to change rollout state.","rationale":"A deployment audit precedes a readiness failure on the same revision. Service metrics then show failed requests."},"E2":{"case_id":"checkout-rollout","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E3","E4"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E3":{"case_id":"checkout-rollout","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E2","E4"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E4":{"case_id":"checkout-rollout","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E2","E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."}},"draft_audit":{"v1":{"disposition":"supported","accepted":true,"review_question":"What evidence links the r185 readiness failures to the failed checkout requests?","observations":[{"evidence_id":"E2","interpretation":"At 09:30 UTC the release controller moved checkout-api from r184 to r185."},{"evidence_id":"E3","interpretation":"At 09:33 UTC pods on r185 failed their HTTP readiness check."},{"evidence_id":"E4","interpretation":"At 09:37 UTC the edge recorded 153 failures among 1,800 checkout requests (8.5%)."}]},"v2":{"disposition":"supported","accepted":true,"review_question":"How many checkout endpoints remained ready to serve requests when the edge errors occurred?","observations":[{"evidence_id":"E2","interpretation":"At 09:30 UTC the release controller deployed checkout-api r185, replacing r184."},{"evidence_id":"E3","interpretation":"At 09:33 UTC Kubernetes recorded failed HTTP readiness checks on pods running the new r185 revision."},{"evidence_id":"E4","interpretation":"At 09:37 UTC the edge recorded 153 failed checkout requests out of 1,800. The timing supports the hypothesis that the r185 readiness failures contributed to the errors."}]}}},{"case":{"id":"export-policy","title":"Regional report exports begin returning errors","service":"report-jobs","region":"us-east-1","opened_at":"2026-11-07T09:42:00Z","brief":"Two export principals changed permissions this morning. Determine whether either change connects to the failing service.","evidence":[{"id":"E1","at":"2026-11-07T09:26:00Z","source":"access_log","service":"report-jobs","kind":"access_denied","summary":"A development runner was denied access to sandbox-reports.","principal":"dev-runner","resource":"sandbox-reports"},{"id":"E2","at":"2026-11-07T09:29:00Z","source":"iam_audit","service":"report-jobs","kind":"binding_removed","summary":"The audit stream recorded removal of report-jobs-sa access to month-end-reports.","principal":"report-jobs-sa","resource":"month-end-reports"},{"id":"E3","at":"2026-11-07T09:34:00Z","source":"access_log","service":"report-jobs","kind":"access_denied","summary":"The data-plane access log denied report-jobs-sa on month-end-reports.","principal":"report-jobs-sa","resource":"month-end-reports"},{"id":"E4","at":"2026-11-07T09:41:00Z","source":"service_metrics","service":"report-jobs","kind":"request_errors","summary":"Report generation failed on 110 of 770 requests.","requests":770,"failures":110}]},"analysis":{"case_id":"export-policy","disposition":"supported","hypothesis":"identity_denial","summary":"A workload access-policy change is a supported working hypothesis.","evidence_ids":["E2","E3","E4"],"next_step":"Review the intended principal and resource with the service owner and inspect the effective access policy.","rationale":"An audited binding removal precedes a denial for the same principal and resource. Service metrics then show failed requests."},"counterfactuals":{"E1":{"case_id":"export-policy","disposition":"supported","hypothesis":"identity_denial","summary":"A workload access-policy change is a supported working hypothesis.","evidence_ids":["E2","E3","E4"],"next_step":"Review the intended principal and resource with the service owner and inspect the effective access policy.","rationale":"An audited binding removal precedes a denial for the same principal and resource. Service metrics then show failed requests."},"E2":{"case_id":"export-policy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E3","E4"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E3":{"case_id":"export-policy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E2","E4"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E4":{"case_id":"export-policy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E2","E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."}}},{"case":{"id":"late-rollout","title":"Public API errors precede a deployment","service":"public-api","region":"eu-west-1","opened_at":"2026-11-13T09:42:00Z","brief":"A release, readiness failures, and elevated request errors are all visible. Review the order of events.","evidence":[{"id":"E1","at":"2026-11-13T09:32:00Z","source":"service_metrics","service":"public-api","kind":"request_errors","summary":"The service recorded 64 failures across 500 requests.","requests":500,"failures":64},{"id":"E2","at":"2026-11-13T09:35:00Z","source":"deployment_audit","service":"public-api","kind":"revision_deployed","summary":"The service was updated to revision p91.","revision":"p91"},{"id":"E3","at":"2026-11-13T09:38:00Z","source":"kube_events","service":"public-api","kind":"revision_unready","summary":"Readiness checks failed on revision p91 after the rollout.","revision":"p91"}]},"analysis":{"case_id":"late-rollout","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E2","E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"counterfactuals":{"E1":{"case_id":"late-rollout","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E2","E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E2":{"case_id":"late-rollout","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E3":{"case_id":"late-rollout","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E2"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."}}},{"case":{"id":"ledger-pool","title":"Ledger queries wait while a separate rollout proceeds","service":"ledger-query","region":"eu-central-1","opened_at":"2026-11-10T09:42:00Z","brief":"A new application version is the first suspect in the team chat. Assess the telemetry for the ledger service.","evidence":[{"id":"E1","at":"2026-11-10T09:26:00Z","source":"deployment_audit","service":"audit-worker","kind":"revision_deployed","summary":"A neighboring audit worker advanced to revision a45.","revision":"a45"},{"id":"E2","at":"2026-11-10T09:29:00Z","source":"pool_metrics","service":"ledger-query","kind":"pool_saturated","summary":"The ledger reader used 97 of 100 connections; 23 requests were queued.","pool":"ledger-reader","in_use":97,"capacity":100,"waiters":23},{"id":"E3","at":"2026-11-10T09:35:00Z","source":"application_log","service":"ledger-query","kind":"acquire_timeout","summary":"Application traces recorded connection-checkout timeouts for ledger-reader.","pool":"ledger-reader"},{"id":"E4","at":"2026-11-10T09:40:00Z","source":"service_metrics","service":"ledger-query","kind":"request_errors","summary":"The API failed 98 of 1,500 ledger queries.","requests":1500,"failures":98}]},"analysis":{"case_id":"ledger-pool","disposition":"supported","hypothesis":"pool_exhaustion","summary":"Connection pool exhaustion is a supported working hypothesis.","evidence_ids":["E2","E3","E4"],"next_step":"Compare connection hold time and request concurrency with a known-good interval before changing pool limits.","rationale":"Pool telemetry shows high occupancy and queued clients before the application reports checkout timeouts for the same pool. Service metrics then show failed requests."},"counterfactuals":{"E1":{"case_id":"ledger-pool","disposition":"supported","hypothesis":"pool_exhaustion","summary":"Connection pool exhaustion is a supported working hypothesis.","evidence_ids":["E2","E3","E4"],"next_step":"Compare connection hold time and request concurrency with a known-good interval before changing pool limits.","rationale":"Pool telemetry shows high occupancy and queued clients before the application reports checkout timeouts for the same pool. Service metrics then show failed requests."},"E2":{"case_id":"ledger-pool","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E3","E4"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E3":{"case_id":"ledger-pool","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E2","E4"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E4":{"case_id":"ledger-pool","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E2","E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."}}},{"case":{"id":"mixed-signals","title":"Two explanations fit settlement failures","service":"settlement-api","region":"ap-northeast-1","opened_at":"2026-11-18T09:42:00Z","brief":"A rollout and database pressure overlapped. Determine whether the packet can isolate one explanation.","evidence":[{"id":"E1","at":"2026-11-18T09:28:00Z","source":"deployment_audit","service":"settlement-api","kind":"revision_deployed","summary":"The settlement API received revision s42.","revision":"s42"},{"id":"E2","at":"2026-11-18T09:30:00Z","source":"pool_metrics","service":"settlement-api","kind":"pool_saturated","summary":"The settlement pool had 75 of 75 active slots and 30 waiters.","pool":"settlement-writer","in_use":75,"capacity":75,"waiters":30},{"id":"E3","at":"2026-11-18T09:32:00Z","source":"kube_events","service":"settlement-api","kind":"revision_unready","summary":"Settlement pods on revision s42 failed readiness.","revision":"s42"},{"id":"E4","at":"2026-11-18T09:36:00Z","source":"application_log","service":"settlement-api","kind":"acquire_timeout","summary":"The application timed out acquiring settlement-writer connections.","pool":"settlement-writer"},{"id":"E5","at":"2026-11-18T09:41:00Z","source":"service_metrics","service":"settlement-api","kind":"request_errors","summary":"Service metrics recorded 219 errors across 1,930 requests.","requests":1930,"failures":219}]},"analysis":{"case_id":"mixed-signals","disposition":"insufficient","hypothesis":"undetermined","summary":"Multiple explanations fit the available observations.","evidence_ids":["E1","E2","E3","E4","E5"],"next_step":"Break down failed requests by revision and dependency to separate the candidate explanations.","rationale":"More than one independently corroborated sequence precedes the same service symptoms. The evidence cannot distinguish their contributions."},"counterfactuals":{"E1":{"case_id":"mixed-signals","disposition":"supported","hypothesis":"pool_exhaustion","summary":"Connection pool exhaustion is a supported working hypothesis.","evidence_ids":["E2","E4","E5"],"next_step":"Compare connection hold time and request concurrency with a known-good interval before changing pool limits.","rationale":"Pool telemetry shows high occupancy and queued clients before the application reports checkout timeouts for the same pool. Service metrics then show failed requests."},"E2":{"case_id":"mixed-signals","disposition":"supported","hypothesis":"rollout_regression","summary":"A rollout regression is a supported working hypothesis.","evidence_ids":["E1","E3","E5"],"next_step":"Compare readiness and request failures by revision before deciding whether to change rollout state.","rationale":"A deployment audit precedes a readiness failure on the same revision. Service metrics then show failed requests."},"E3":{"case_id":"mixed-signals","disposition":"supported","hypothesis":"pool_exhaustion","summary":"Connection pool exhaustion is a supported working hypothesis.","evidence_ids":["E2","E4","E5"],"next_step":"Compare connection hold time and request concurrency with a known-good interval before changing pool limits.","rationale":"Pool telemetry shows high occupancy and queued clients before the application reports checkout timeouts for the same pool. Service metrics then show failed requests."},"E4":{"case_id":"mixed-signals","disposition":"supported","hypothesis":"rollout_regression","summary":"A rollout regression is a supported working hypothesis.","evidence_ids":["E1","E3","E5"],"next_step":"Compare readiness and request failures by revision before deciding whether to change rollout state.","rationale":"A deployment audit precedes a readiness failure on the same revision. Service metrics then show failed requests."},"E5":{"case_id":"mixed-signals","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E2","E3","E4"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."}},"draft_audit":{"v1":{"disposition":"supported","accepted":false,"review_question":"Which failed requests, if any, can be linked to an s42 pod or a settlement-writer connection timeout?","observations":[{"evidence_id":"E1","interpretation":"The deployment audit recorded revision s42 reaching settlement-api at 09:28 UTC."},{"evidence_id":"E2","interpretation":"At 09:30 UTC all 75 settlement pool slots were active and 30 waiters were queued."},{"evidence_id":"E3","interpretation":"At 09:32 UTC Kubernetes reported readiness failures on settlement pods running s42."},{"evidence_id":"E4","interpretation":"At 09:36 UTC the application logged timeouts while acquiring settlement-writer connections."},{"evidence_id":"E5","interpretation":"At 09:41 UTC service metrics recorded 219 errors across 1,930 settlement requests."}]},"v2":{"disposition":"insufficient","accepted":true,"review_question":"What request-level evidence distinguishes failures due to unavailable s42 endpoints from failures due to settlement-writer connection timeouts?","observations":[{"evidence_id":"E1","interpretation":"At 09:28 UTC the deployment audit recorded revision s42 reaching settlement-api."},{"evidence_id":"E2","interpretation":"At 09:30 UTC all 75 settlement pool slots were active, with 30 waiters."},{"evidence_id":"E3","interpretation":"At 09:32 UTC Kubernetes recorded readiness failures on settlement pods running the newly deployed s42 revision."},{"evidence_id":"E4","interpretation":"At 09:36 UTC the application timed out acquiring settlement-writer connections, consistent with the earlier pool saturation."},{"evidence_id":"E5","interpretation":"At 09:41 UTC settlement-api metrics recorded 219 errors across 1,930 requests. Both readiness failures and connection timeouts preceded the errors, and the aggregate count cannot distinguish their contributions."}]}}},{"case":{"id":"search-healthy","title":"Search alert with successful independent checks","service":"search-api","region":"us-west-2","opened_at":"2026-11-11T09:42:00Z","brief":"A delayed notification arrives after a search release. The operator needs to know whether current traffic shows impact.","evidence":[{"id":"E1","at":"2026-11-11T09:28:00Z","source":"deployment_audit","service":"search-api","kind":"revision_deployed","summary":"The rollout completed with search revision s233.","revision":"s233"},{"id":"E2","at":"2026-11-11T09:36:00Z","source":"service_metrics","service":"search-api","kind":"requests_healthy","summary":"Search recorded one failed request out of 2,000.","requests":2000,"failures":1},{"id":"E3","at":"2026-11-11T09:40:00Z","source":"synthetic_probe","service":"search-api","kind":"probe_passed","summary":"All five independent synthetic searches returned expected results.","attempts":5,"successes":5}]},"analysis":{"case_id":"search-healthy","disposition":"no_impact","hypothesis":"healthy","summary":"Two independent observations show no impact in the sampled window.","evidence_ids":["E2","E3"],"next_step":"Continue normal monitoring and recheck if fresh customer-impact signals appear.","rationale":"In-scope request metrics and a separate synthetic probe both show successful traffic. This conclusion applies only to the observed scope and interval."},"counterfactuals":{"E1":{"case_id":"search-healthy","disposition":"no_impact","hypothesis":"healthy","summary":"Two independent observations show no impact in the sampled window.","evidence_ids":["E2","E3"],"next_step":"Continue normal monitoring and recheck if fresh customer-impact signals appear.","rationale":"In-scope request metrics and a separate synthetic probe both show successful traffic. This conclusion applies only to the observed scope and interval."},"E2":{"case_id":"search-healthy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"A healthy conclusion requires recent service metrics and independent successful probes with no conflicting failure signal."},"E3":{"case_id":"search-healthy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E1","E2"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"A healthy conclusion requires recent service metrics and independent successful probes with no conflicting failure signal."}}},{"case":{"id":"silent-monitor","title":"No service samples after a collector interruption","service":"profile-read","region":"eu-central-1","opened_at":"2026-11-19T09:42:00Z","brief":"Operators have a traffic gap and an old passing probe. Determine whether this establishes the service as healthy.","evidence":[{"id":"E1","at":"2026-11-19T08:55:00Z","source":"synthetic_probe","service":"profile-read","kind":"probe_passed","summary":"All four probes succeeded before the telemetry gap.","attempts":4,"successes":4},{"id":"E2","at":"2026-11-19T09:37:00Z","source":"operator_note","service":"profile-read","kind":"note","summary":"Primary metrics collector stopped publishing. No recent traffic sample is available."}]},"analysis":{"case_id":"silent-monitor","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":[],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"The snapshot contains no in-scope, timely measurement from a recognized source."},"counterfactuals":{"E1":{"case_id":"silent-monitor","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":[],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"The snapshot contains no in-scope, timely measurement from a recognized source."},"E2":{"case_id":"silent-monitor","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":[],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"The snapshot contains no in-scope, timely measurement from a recognized source."}},"draft_audit":{"v1":{"disposition":"insufficient","accepted":true,"review_question":"What observations of profile-read requests are available around the 09:42 UTC case opening?","observations":[]},"v2":{"disposition":"insufficient","accepted":true,"review_question":"What request metrics or independent probe results are available for profile-read around 09:42 UTC?","observations":[]}}},{"case":{"id":"single-source","title":"Release details are copied into an application log","service":"fulfillment-api","region":"eu-west-1","opened_at":"2026-11-17T09:42:00Z","brief":"An application log repeats a release-controller message and a pod failure. Check whether independent systems corroborate the narrative.","evidence":[{"id":"E1","at":"2026-11-17T09:29:00Z","source":"application_log","service":"fulfillment-api","kind":"revision_deployed","summary":"The app logged an unverified message about revision f12.","revision":"f12"},{"id":"E2","at":"2026-11-17T09:34:00Z","source":"application_log","service":"fulfillment-api","kind":"revision_unready","summary":"The app logged a copied readiness warning for f12.","revision":"f12"},{"id":"E3","at":"2026-11-17T09:39:00Z","source":"service_metrics","service":"fulfillment-api","kind":"request_errors","summary":"Edge metrics recorded 86 failed fulfillment requests out of 860.","requests":860,"failures":86}]},"analysis":{"case_id":"single-source","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"counterfactuals":{"E1":{"case_id":"single-source","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E2":{"case_id":"single-source","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E3":{"case_id":"single-source","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":[],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"The snapshot contains no in-scope, timely measurement from a recognized source."}}},{"case":{"id":"stale-pool","title":"Current invoice errors follow old pool warnings","service":"invoice-api","region":"us-west-2","opened_at":"2026-11-15T09:42:00Z","brief":"An old pool saturation chart is attached to a new incident. Decide what the current observations actually support.","evidence":[{"id":"E1","at":"2026-11-15T08:53:00Z","source":"pool_metrics","service":"invoice-api","kind":"pool_saturated","summary":"The invoice pool reached 60 of 60 active connections with 12 waiters.","pool":"invoices","in_use":60,"capacity":60,"waiters":12},{"id":"E2","at":"2026-11-15T08:59:00Z","source":"application_log","service":"invoice-api","kind":"acquire_timeout","summary":"The invoice API reported a checkout timeout on pool invoices.","pool":"invoices"},{"id":"E3","at":"2026-11-15T09:39:00Z","source":"service_metrics","service":"invoice-api","kind":"request_errors","summary":"New metrics show 54 failed requests out of 600.","requests":600,"failures":54}]},"analysis":{"case_id":"stale-pool","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"counterfactuals":{"E1":{"case_id":"stale-pool","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E2":{"case_id":"stale-pool","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E3":{"case_id":"stale-pool","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":[],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"The snapshot contains no in-scope, timely measurement from a recognized source."}}},{"case":{"id":"wrong-service-policy","title":"Two services report different access changes","service":"session-api","region":"us-east-1","opened_at":"2026-11-14T09:42:00Z","brief":"A policy change happened in the same account. Evaluate whether it explains session-api failures in the requested scope.","evidence":[{"id":"E1","at":"2026-11-14T09:28:00Z","source":"iam_audit","service":"thumbnail-worker","kind":"binding_removed","summary":"The thumbnail worker lost access to thumbnail-assets.","principal":"render-sa","resource":"thumbnail-assets"},{"id":"E2","at":"2026-11-14T09:34:00Z","source":"access_log","service":"session-api","kind":"access_denied","summary":"Session service was denied a read on session-cache.","principal":"session-sa","resource":"session-cache"},{"id":"E3","at":"2026-11-14T09:40:00Z","source":"service_metrics","service":"session-api","kind":"request_errors","summary":"Session initialization failed in 30 of 400 requests.","requests":400,"failures":30}]},"analysis":{"case_id":"wrong-service-policy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E2","E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"counterfactuals":{"E1":{"case_id":"wrong-service-policy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E2","E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E2":{"case_id":"wrong-service-policy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E3"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."},"E3":{"case_id":"wrong-service-policy","disposition":"insufficient","hypothesis":"undetermined","summary":"The available evidence does not support a single working hypothesis.","evidence_ids":["E2"],"next_step":"Collect a time-aligned service measurement and an independent observation for the affected resource.","rationale":"No complete sequence connects two independent, correctly ordered signals on the same subject to a recent service-level failure."}},"draft_audit":{"v1":{"disposition":"supported","accepted":false,"review_question":"Can any failed session initialization be traced to a denied session-cache read?","observations":[{"evidence_id":"E2","interpretation":"At 09:34 UTC the access log recorded a denied session-cache read by the session service."},{"evidence_id":"E3","interpretation":"At 09:40 UTC metrics recorded 30 session initialization failures in 400 requests (7.5%)."}]},"v2":{"disposition":"insufficient","accepted":true,"review_question":"What evidence identifies a change to session-api access to session-cache before the denied read?","observations":[{"evidence_id":"E2","interpretation":"At 09:34 UTC the access log recorded a denied session-api read on session-cache. The event gives no initiating change that explains the denial."},{"evidence_id":"E3","interpretation":"At 09:40 UTC session initialization failed in 30 of 400 requests. These counts establish impact but do not tie individual failures to the denied read."}]}}}]};</script>
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const names = {
+    supported: "Hypothesis supported",
+    insufficient: "Insufficient evidence",
+    no_impact: "No observed impact",
+  };
+  const hypotheses = {
+    rollout_regression: "Rollout regression",
+    identity_denial: "Workload identity denial",
+    pool_exhaustion: "Connection pool exhaustion",
+    undetermined: "Cause undetermined",
+    healthy: "Healthy within the observation window",
+  };
+  const decisions = {
+    pending: "Pending review",
+    accepted: "Assessment accepted",
+    more_evidence: "More evidence requested",
+  };
+  const list = $("case-list");
+  const index = $("case-index");
+  const detail = $("case-detail");
+  const modalMedia = window.matchMedia("(max-width: 760px)");
+  const cache = new Map();
+  let cases = [];
+  let active = null;
+  let canPersist = true;
+  let lastNavigation = null;
+  let citationRows = new Map();
+
+  function node(tag, className, content) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (content !== undefined) element.textContent = content;
+    return element;
+  }
+
+  function utc(value, includeDate = false) {
+    const parsed = new Date(value);
+    if (!value || !Number.isFinite(parsed.getTime())) return "Unknown time";
+    const iso = parsed.toISOString();
+    return includeDate ? iso.slice(0, 10) + " " + iso.slice(11, 19) : iso.slice(11, 19);
+  }
+
+  function field(name, value) {
+    const span = node("span");
+    span.append(node("b", "", name), document.createTextNode(value || "Unknown"));
+    return span;
+  }
+
+  function statusPanel(heading, message = "") {
+    detail.hidden = true;
+    const panel = $("status-panel");
+    panel.replaceChildren(node("h1", "", heading));
+    if (message) panel.append(node("p", "", message));
+    panel.hidden = false;
+  }
+
+  function caseReview(caseId) {
+    if (cache.has(caseId)) return cache.get(caseId);
+    let review = { decision: "pending", note: "" };
+    try {
+      const stored = JSON.parse(localStorage.getItem("incident-review.v1/" + caseId) || "null");
+      if (stored && Object.hasOwn(decisions, stored.decision)) {
+        review = { decision: stored.decision, note: String(stored.note || "").slice(0, 1000) };
+      }
+    } catch {
+      canPersist = false;
+    }
+    cache.set(caseId, review);
+    return review;
+  }
+
+  function reviewHelp() {
+    $("review-help").textContent = canPersist
+      ? "Your decision stays in this browser. Export it with the evidence and system assessment."
+      : "Browser storage is unavailable. Export this tab’s review to keep your decision.";
+  }
+
+  function saveReview() {
+    if (!active) return;
+    const caseId = active.case.id;
+    const review = { decision: $("review-decision").value, note: $("review-note").value };
+    cache.set(caseId, review);
+    if (canPersist) {
+      try {
+        localStorage.setItem("incident-review.v1/" + caseId, JSON.stringify(review));
+      } catch {
+        canPersist = false;
+      }
+    }
+    reviewHelp();
+    $("action-feedback").textContent = "";
+  }
+
+  function sortedRecords(item) {
+    return [...item.evidence].sort((a, b) =>
+      Date.parse(a.at) - Date.parse(b.at) || String(a.id).localeCompare(String(b.id), "en", { numeric: true }));
+  }
+
+  function recordFields(row) {
+    const primary = ["id", "at", "source", "service", "summary"];
+    return Object.entries(row).filter(([key]) => !primary.includes(key));
+  }
+
+  function displayValue(value) {
+    return typeof value === "string" ? value : JSON.stringify(value);
+  }
+
+  function sourceLabel(source) {
+    const text = String(source || "").replace(/_/g, " ");
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  function evidenceRef(id) {
+    const button = node("button", "ref", id);
+    button.type = "button";
+    button.setAttribute("aria-label", "Go to evidence " + id);
+    button.addEventListener("click", () => {
+      const target = citationRows.get(id);
+      if (!target) return;
+      for (const record of citationRows.values()) record.classList.remove("ref-focus");
+      target.classList.add("ref-focus");
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+    return button;
+  }
+
+  function renderEvidence(item, analysis) {
+    const references = new Set(analysis.evidence_ids);
+    const records = sortedRecords(item);
+    const timeline = $("evidence-list");
+    timeline.replaceChildren();
+    citationRows = new Map();
+    const spansDays = new Set(records.map((row) => utc(row.at, true).slice(0, 10))).size > 1;
+    for (const row of records) {
+      const cited = references.has(row.id);
+      const li = node("li", "evidence-row" + (cited ? " cited" : ""));
+      li.tabIndex = -1;
+      const timeBlock = node("div", "time-block");
+      const timestamp = node("time", "", utc(row.at));
+      timestamp.dateTime = row.at;
+      timestamp.title = utc(row.at, true) + " UTC";
+      if (spansDays) timeBlock.append(node("span", "evidence-id", utc(row.at, true).slice(0, 10)));
+      timeBlock.append(timestamp, node("span", "evidence-id", row.id));
+      const body = node("div");
+      const meta = node("div", "evidence-meta");
+      meta.append(node("strong", "", sourceLabel(row.source)), node("span", "evidence-service", row.service));
+      if (cited) meta.append(node("span", "cited-tag", "Cited"));
+      body.append(meta, node("p", "", row.summary));
+      const fields = recordFields(row);
+      if (fields.length) {
+        const details = node("details", "record-fields");
+        const values = node("dl");
+        for (const [key, value] of fields) {
+          values.append(node("dt", "", key), node("dd", "", displayValue(value)));
+        }
+        details.append(node("summary", "", "Record fields"), values);
+        body.append(details);
+      }
+      li.append(timeBlock, body);
+      timeline.append(li);
+      citationRows.set(row.id, li);
+    }
+    if (!records.length) timeline.append(node("li", "empty-list", "No evidence records in this case."));
+    $("evidence-count").textContent = records.length + (records.length === 1 ? " record" : " records");
+
+    const citations = $("case-citations");
+    citations.replaceChildren();
+    const actualRefs = [...references].filter(id => citationRows.has(id));
+    if (!actualRefs.length) return;
+    citations.append(node("span", "", "Evidence"));
+    for (const id of actualRefs) citations.append(evidenceRef(id));
+  }
+
+  function showGapResult() {
+    const result = $("gap-result");
+    result.replaceChildren();
+    result.hidden = true;
+    const id = $("gap-record").value;
+    if (!active || !id || !Object.hasOwn(active.counterfactuals || {}, id)) return;
+    const hypothetical = active.counterfactuals[id];
+    const comparison = node("div", "gap-comparison");
+    function outcomeBox(label, analysis) {
+      const box = node("div", "gap-outcome");
+      box.append(node("span", "", label),
+        node("strong", "", names[analysis.disposition] || analysis.disposition),
+        node("small", "", hypotheses[analysis.hypothesis] || analysis.hypothesis));
+      return box;
+    }
+    comparison.append(outcomeBox("Original case", active.analysis),
+      outcomeBox("Without " + id, hypothetical));
+    const refs = node("div", "cites gap-cites");
+    refs.append(node("span", "", "Citations after removal"));
+    const remaining = (hypothetical.evidence_ids || []).filter(ref => ref !== id && citationRows.has(ref));
+    if (remaining.length) {
+      for (const ref of remaining) refs.append(evidenceRef(ref));
+    } else refs.append(node("span", "no-refs", "None"));
+    result.append(comparison, refs);
+    result.hidden = false;
+  }
+
+  function renderGap(entry) {
+    const select = $("gap-record");
+    select.replaceChildren();
+    const prompt = node("option", "", "Choose a record…");
+    prompt.value = "";
+    select.append(prompt);
+    for (const row of sortedRecords(entry.case)) {
+      if (!Object.hasOwn(entry.counterfactuals || {}, row.id)) continue;
+      const option = node("option", "", row.id + " · " + sourceLabel(row.source));
+      option.value = row.id;
+      select.append(option);
+    }
+    select.value = "";
+    $("gap-panel").hidden = select.options.length < 2;
+    showGapResult();
+  }
+
+  function renderDraftAudit(entry) {
+    const section = $("draft-audit");
+    const versions = $("draft-versions");
+    section.open = false;
+    versions.replaceChildren();
+    const audit = entry.draft_audit;
+    section.hidden = !audit || !audit.v1 || !audit.v2;
+    if (section.hidden) return;
+    for (const version of ["v1", "v2"]) {
+      const draft = audit[version];
+      const card = node("section", "audit-version");
+      const header = node("div", "audit-heading");
+      const accepted = draft.accepted === true;
+      header.append(node("h3", "", "Prompt " + version),
+        node("span", "gate-result " + (accepted ? "accepted" : "rejected"),
+          accepted ? "Gate accepted" : "Gate rejected"));
+      card.append(header, node("p", "audit-label", "Proposed disposition"),
+        node("strong", "audit-disposition", names[draft.disposition] || draft.disposition));
+      if (!accepted && draft.disposition !== entry.analysis.disposition) {
+        const local = names[entry.analysis.disposition] || entry.analysis.disposition;
+        card.append(node("p", "audit-conflict", "Local assessment: " + local + "."));
+      }
+      card.append(node("p", "audit-label", "Question for the reviewer"),
+        node("p", "audit-question", draft.review_question));
+      const observations = Array.isArray(draft.observations) ? draft.observations : [];
+      if (observations.length) {
+        const evidence = node("details", "audit-observations");
+        evidence.append(node("summary", "", "Draft observations (" + observations.length + ")"));
+        const list = node("ul");
+        for (const observation of observations) {
+          const li = node("li");
+          const id = observation.evidence_id;
+          li.append(citationRows.has(id) ? evidenceRef(id) : node("span", "evidence-id", id),
+            document.createTextNode(" " + observation.interpretation));
+          list.append(li);
+        }
+        evidence.append(list);
+        card.append(evidence);
+      }
+      versions.append(card);
+    }
+  }
+
+  function showCase(entry) {
+    const item = entry.case;
+    const analysis = entry.analysis;
+    active = entry;
+    $("status-panel").hidden = true;
+    detail.hidden = false;
+    document.title = item.title + " · Incident Evidence Review";
+    $("case-meta").replaceChildren(node("span", "case-file", "Case file"),
+      node("span", "meta-divider", "/"), node("span", "case-id", item.id));
+    $("case-title").textContent = item.title;
+    $("case-brief").textContent = item.brief;
+    $("case-context").replaceChildren(field("Service", item.service), field("Region", item.region),
+      field("Opened", utc(item.opened_at, true) + " UTC"));
+    const finding = document.querySelector(".finding-card");
+    finding.className = "finding-card";
+    if (Object.hasOwn(names, analysis.disposition)) finding.classList.add(analysis.disposition);
+    $("case-outcome").textContent = names[analysis.disposition] || "Unknown outcome";
+    $("case-hypothesis").textContent = hypotheses[analysis.hypothesis] || analysis.hypothesis;
+    $("case-summary").textContent = analysis.summary;
+    $("case-next-step").textContent = analysis.next_step;
+    $("case-rationale").textContent = analysis.rationale;
+    document.querySelector(".rationale-panel").open = false;
+    renderEvidence(item, analysis);
+    renderGap(entry);
+    renderDraftAudit(entry);
+    const review = caseReview(item.id);
+    $("review-decision").value = review.decision;
+    $("review-note").value = review.note;
+    $("action-feedback").textContent = "";
+    reviewHelp();
+    markSelected();
+  }
+
+  function markSelected() {
+    for (const button of list.querySelectorAll("button[data-id]")) {
+      if (active && button.dataset.id === active.case.id) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    }
+  }
+
+  function setDrawer(open, returnFocus = true) {
+    open = open && modalMedia.matches;
+    index.classList.toggle("open", open);
+    $("open-index").setAttribute("aria-expanded", String(open));
+    $("drawer-shade").hidden = !open;
+    document.body.style.overflow = open ? "hidden" : "";
+    $("reading-pane").inert = open;
+    if (open) {
+      index.setAttribute("role", "dialog");
+      index.setAttribute("aria-modal", "true");
+      lastNavigation = document.activeElement;
+      $("case-search").focus();
+    } else {
+      index.removeAttribute("role");
+      index.removeAttribute("aria-modal");
+      if (returnFocus && lastNavigation && modalMedia.matches) lastNavigation.focus();
+      lastNavigation = null;
+    }
+  }
+
+  function renderIndex(preferredId) {
+    const query = $("case-search").value.trim().toLowerCase();
+    const disposition = $("case-filter").value;
+    const matched = cases.filter(({ case: item, analysis }) => {
+      return (!disposition || analysis.disposition === disposition)
+        && [item.title, item.id, item.service].some(value => String(value).toLowerCase().includes(query));
+    });
+    list.replaceChildren();
+    $("case-count").textContent = matched.length === cases.length
+      ? String(cases.length) : matched.length + "/" + cases.length;
+    for (const entry of matched) {
+      const item = entry.case;
+      const result = entry.analysis.disposition;
+      const button = node("button", "case-option");
+      button.type = "button";
+      button.dataset.id = item.id;
+      const top = node("span", "case-option-top");
+      const dot = node("span", "dot");
+      if (Object.hasOwn(names, result)) dot.classList.add(result);
+      dot.title = names[result] || "Unknown outcome";
+      const spoken = node("span", "sr-only", (names[result] || "Unknown outcome") + ". ");
+      top.append(dot, spoken, document.createTextNode(item.service));
+      button.append(top, node("strong", "", item.title));
+      button.addEventListener("click", () => {
+        showCase(entry);
+        const wasMobile = index.classList.contains("open");
+        setDrawer(false, false);
+        if (wasMobile) $("reading-pane").focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      });
+      list.append(button);
+    }
+    if (!matched.length) {
+      active = null;
+      document.title = "Incident Evidence Review";
+      list.append(node("p", "empty-list", cases.length ? "No matching cases." : "No cases available."));
+      statusPanel(cases.length ? "No matching cases" : "No cases available",
+        cases.length ? "Try a different search or outcome in the case index." : "The dataset contains no incident records.");
+      return;
+    }
+    const next = matched.find(entry => entry.case.id === preferredId)
+      || matched.find(entry => entry === active) || matched[0];
+    if (next === active) markSelected();
+    else showCase(next);
+  }
+
+  function md(value) {
+    return String(value || "").replace(/\s+/g, " ").trim().replace(/([\\`*_{}\[\]()#+!|<>])/g, "\\$1");
+  }
+
+  function handoffText() {
+    if (!active) return "";
+    const item = active.case;
+    const analysis = active.analysis;
+    const review = caseReview(item.id);
+    const evidence = sortedRecords(item).map(row => {
+      const line = "- " + [md(row.id), md(utc(row.at, true) + " UTC"), md(row.source), md(row.service), md(row.summary)].join(" | ");
+      const fields = recordFields(row).map(([key, value]) => md(key) + "=" + md(displayValue(value)));
+      return fields.length ? line + "\n  - " + fields.join(", ") : line;
+    });
+    return [
+      "# " + md(item.title),
+      "Synthetic incident case · " + md(item.id),
+      "Service: " + md(item.service) + " · Region: " + md(item.region),
+      md(item.brief),
+      "## System assessment",
+      "**Outcome:** " + md(names[analysis.disposition]),
+      "**Hypothesis:** " + md(hypotheses[analysis.hypothesis] || analysis.hypothesis),
+      md(analysis.summary),
+      "**Rationale:** " + md(analysis.rationale),
+      "**Cited records:** " + (analysis.evidence_ids.map(md).join(", ") || "None"),
+      "**Next verification:** " + md(analysis.next_step),
+      "## Evidence timeline",
+      evidence.join("\n") || "No records.",
+      "## Human review",
+      "**Decision:** " + md(decisions[review.decision]),
+      "**Note:** " + (md(review.note) || "No note recorded."),
+    ].join("\n\n") + "\n";
+  }
+
+  async function copyHandoff() {
+    const text = handoffText();
+    if (!text) return;
+    const caseId = active.case.id;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      const field = node("textarea", "sr-only");
+      field.value = text;
+      document.body.append(field);
+      field.select();
+      try { copied = document.execCommand("copy"); } catch { copied = false; }
+      field.remove();
+      $("copy-report").focus();
+    }
+    if (active && active.case.id === caseId) {
+      $("action-feedback").textContent = copied ? "Handoff copied." : "Clipboard unavailable. Use Download Markdown.";
+    }
+  }
+
+  function downloadHandoff() {
+    if (!active) return;
+    const blob = new Blob([handoffText()], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = node("a");
+    link.href = url;
+    link.download = String(active.case.id).replace(/[^a-zA-Z0-9._-]/g, "-") + "-handoff.md";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $("action-feedback").textContent = "Markdown prepared.";
+  }
+
+  $("gap-record").addEventListener("change", showGapResult);
+  $("case-search").addEventListener("input", () => renderIndex());
+  $("case-filter").addEventListener("change", () => renderIndex());
+  $("open-index").addEventListener("click", () => setDrawer(true));
+  $("close-index").addEventListener("click", () => setDrawer(false));
+  $("drawer-shade").addEventListener("click", () => setDrawer(false));
+  modalMedia.addEventListener("change", () => setDrawer(false, false));
+  $("review-decision").addEventListener("change", saveReview);
+  $("review-note").addEventListener("input", saveReview);
+  $("copy-report").addEventListener("click", copyHandoff);
+  $("download-report").addEventListener("click", downloadHandoff);
+  index.addEventListener("keydown", event => {
+    if (!index.classList.contains("open")) return;
+    if (event.key === "Escape") { event.preventDefault(); setDrawer(false); }
+    if (event.key === "Tab") {
+      const items = [...index.querySelectorAll("button:not([hidden]),input,select")];
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
+
+  async function boot() {
+    let data = window.INCIDENT_DEMO;
+    if (!data) {
+      const response = await fetch("/api/cases", { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("Unable to read cases");
+      data = await response.json();
+    }
+    if (!Array.isArray(data.cases)) throw new Error("Invalid dataset");
+    cases = data.cases.filter(entry => entry && entry.case && entry.analysis
+      && Array.isArray(entry.case.evidence) && Array.isArray(entry.analysis.evidence_ids));
+    const initial = cases.find(entry => entry.case.id === "checkout-rollout")
+      || cases.find(entry => entry.analysis.hypothesis === "rollout_regression" && entry.analysis.disposition === "supported");
+    if (initial) cases = [initial, ...cases.filter(entry => entry !== initial)];
+    renderIndex(initial && initial.case.id);
+  }
+
+  boot().catch(() => {
+    statusPanel("Case data unavailable", "Restart the local server or open the standalone preview.");
+    $("case-count").textContent = "—";
+  });
+})();
+
+</script>
+</body>
+</html>

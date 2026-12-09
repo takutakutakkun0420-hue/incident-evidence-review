@@ -1,0 +1,15 @@
+{
+  "case_id": "R-290",
+  "disposition": "no_impact",
+  "observations": [
+    {
+      "evidence_id": "E1",
+      "interpretation": "At 09:36 UTC an independent synthetic probe completed all four catalog smoke journeys."
+    },
+    {
+      "evidence_id": "E3",
+      "interpretation": "At 09:40 UTC catalog-web metrics showed zero failures across 1,640 requests."
+    }
+  ],
+  "review_question": "Which catalog routes did the four smoke journeys and the request metrics cover?"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "late-rollout",
+  "title": "Public API errors precede a deployment",
+  "service": "public-api",
+  "region": "eu-west-1",
+  "opened_at": "2026-11-13T09:42:00Z",
+  "brief": "A release, readiness failures, and elevated request errors are all visible. Review the order of events.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-13T09:32:00Z",
+      "source": "service_metrics",
+      "service": "public-api",
+      "kind": "request_errors",
+      "summary": "The service recorded 64 failures across 500 requests.",
+      "requests": 500,
+      "failures": 64
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-13T09:35:00Z",
+      "source": "deployment_audit",
+      "service": "public-api",
+      "kind": "revision_deployed",
+      "summary": "The service was updated to revision p91.",
+      "revision": "p91"
+    },
+    {
+      "id": "E3",
+      "at": "2026-11-13T09:38:00Z",
+      "source": "kube_events",
+      "service": "public-api",
+      "kind": "revision_unready",
+      "summary": "Readiness checks failed on revision p91 after the rollout.",
+      "revision": "p91"
+    }
+  ]
+}

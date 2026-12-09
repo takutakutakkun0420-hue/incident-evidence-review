@@ -1,0 +1,28 @@
+{
+  "id": "silent-monitor",
+  "title": "No service samples after a collector interruption",
+  "service": "profile-read",
+  "region": "eu-central-1",
+  "opened_at": "2026-11-19T09:42:00Z",
+  "brief": "Operators have a traffic gap and an old passing probe. Determine whether this establishes the service as healthy.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-19T08:55:00Z",
+      "source": "synthetic_probe",
+      "service": "profile-read",
+      "kind": "probe_passed",
+      "summary": "All four probes succeeded before the telemetry gap.",
+      "attempts": 4,
+      "successes": 4
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-19T09:37:00Z",
+      "source": "operator_note",
+      "service": "profile-read",
+      "kind": "note",
+      "summary": "Primary metrics collector stopped publishing. No recent traffic sample is available."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "checkout-pool",
+  "title": "Checkout workers queue for database connections",
+  "service": "checkout-worker",
+  "region": "ap-northeast-1",
+  "opened_at": "2026-11-08T09:42:00Z",
+  "brief": "Checkout latency rose after a busy period. The application and the connection pool are monitored independently.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-08T09:30:00Z",
+      "source": "pool_metrics",
+      "service": "checkout-worker",
+      "kind": "pool_saturated",
+      "summary": "All 40 writer connections were in use; 18 checkout requests were waiting.",
+      "pool": "orders-writer",
+      "in_use": 40,
+      "capacity": 40,
+      "waiters": 18
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-08T09:32:00Z",
+      "source": "operator_note",
+      "service": "checkout-worker",
+      "kind": "note",
+      "summary": "Traffic was higher than the previous hour; no traffic forecast accompanies the snapshot."
+    },
+    {
+      "id": "E3",
+      "at": "2026-11-08T09:34:00Z",
+      "source": "application_log",
+      "service": "checkout-worker",
+      "kind": "acquire_timeout",
+      "summary": "The checkout worker timed out acquiring a connection from orders-writer.",
+      "pool": "orders-writer"
+    },
+    {
+      "id": "E4",
+      "at": "2026-11-08T09:38:00Z",
+      "source": "service_metrics",
+      "service": "checkout-worker",
+      "kind": "request_errors",
+      "summary": "The checkout endpoint recorded 103 failed requests out of 1,200.",
+      "requests": 1200,
+      "failures": 103
+    }
+  ]
+}

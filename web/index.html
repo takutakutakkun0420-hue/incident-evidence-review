@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#133e38">
+  <title>Incident Evidence Review</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#reading-pane">Skip to case</a>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Incident Evidence Review</span>
+    </div>
+    <span class="dataset-tag"><span aria-hidden="true"></span>Synthetic dataset</span>
+  </header>
+  <div class="shell">
+    <button class="drawer-shade" id="drawer-shade" aria-label="Close case index" hidden></button>
+    <aside class="case-index" id="case-index" aria-label="Case index">
+      <div class="index-head"><h2>Case index</h2><span class="count" id="case-count">—</span><button class="close-index" id="close-index" type="button" aria-label="Close case index">×</button></div>
+      <label class="field search-box">
+        <span class="search-icon" aria-hidden="true"></span>
+        <span class="sr-only">Search cases by title, service or ID</span>
+        <input type="search" id="case-search" autocomplete="off" placeholder="Find a case…">
+      </label>
+      <label class="field filter-box">
+        <span>Outcome</span>
+        <select id="case-filter">
+          <option value="">All outcomes</option>
+          <option value="supported">Hypothesis supported</option>
+          <option value="insufficient">Insufficient evidence</option>
+          <option value="no_impact">No observed impact</option>
+        </select>
+      </label>
+      <nav id="case-list" class="case-list" aria-label="Cases"></nav>
+    </aside>
+    <main id="reading-pane" tabindex="-1">
+      <button class="mobile-open" id="open-index" type="button" aria-controls="case-index" aria-expanded="false"><span aria-hidden="true">☰</span> Case index</button>
+      <div id="status-panel" class="status-panel" role="status"><h1>Loading cases…</h1></div>
+      <article id="case-detail" hidden>
+        <header class="case-header">
+          <div class="case-meta" id="case-meta"></div>
+          <h1 id="case-title"></h1>
+          <p class="brief" id="case-brief"></p>
+          <div class="context-line" id="case-context"></div>
+        </header>
+        <div class="report-grid">
+          <section class="finding-card" aria-labelledby="finding-label">
+            <div class="card-heading"><h2 id="finding-label">System assessment</h2><span class="engine-tag">Deterministic</span></div>
+            <p class="outcome" id="case-outcome"></p>
+            <h3 id="case-hypothesis"></h3>
+            <p id="case-summary" class="finding-summary"></p>
+            <div class="cites" id="case-citations"></div>
+          </section>
+          <section class="next-card" aria-labelledby="next-label">
+            <div class="card-heading"><h2 id="next-label">Next verification</h2><span class="corner-arrow" aria-hidden="true">↗</span></div>
+            <p id="case-next-step"></p>
+          </section>
+        </div>
+        <details class="rationale-panel"><summary>Assessment rationale</summary><p id="case-rationale"></p></details>
+        <section class="gap-panel" id="gap-panel" aria-labelledby="gap-label" hidden>
+          <div class="gap-head">
+            <div><h2 id="gap-label">Test an evidence gap</h2><p>Preview the assessment with one record withheld. The original case stays available.</p></div>
+            <label class="gap-control"><span>Withhold one record</span><select id="gap-record"></select></label>
+          </div>
+          <div id="gap-result" class="gap-result" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+        </section>
+        <section class="timeline-section" aria-labelledby="timeline-label">
+          <div class="section-head"><h2 id="timeline-label">Evidence timeline</h2><span id="evidence-count"></span></div>
+          <p class="time-note" id="timeline-time-note">UTC · oldest first</p>
+          <ol id="evidence-list" class="timeline"></ol>
+        </section>
+        <details class="draft-audit" id="draft-audit" hidden>
+          <summary>Compare two AI drafts</summary>
+          <p class="audit-context">Recorded ChatGPT drafts · same synthetic input</p>
+          <div class="audit-grid" id="draft-versions"></div>
+        </details>
+        <section class="handoff" aria-labelledby="handoff-label">
+          <div class="section-head"><h2 id="handoff-label">Reviewer handoff</h2><span>Browser-local</span></div>
+          <div class="handoff-fields">
+            <label class="review-field">Human decision
+              <select id="review-decision">
+                <option value="pending">Pending review</option>
+                <option value="accepted">Accept assessment</option>
+                <option value="more_evidence">Request more evidence</option>
+              </select>
+            </label>
+            <label class="review-field">Review note <span class="optional">(optional)</span><textarea id="review-note" rows="2" maxlength="1000" placeholder="What should the next operator verify?"></textarea></label>
+          </div>
+          <p class="review-help" id="review-help">Your decision stays in this browser. Export it with the evidence and system assessment.</p>
+          <div class="actions"><button type="button" id="copy-report">Copy handoff</button><button type="button" id="download-report" class="secondary">Download Markdown</button><span id="action-feedback" role="status"></span></div>
+        </section>
+      </article>
+    </main>
+  </div>
+  <noscript><p class="no-script">Enable JavaScript to open the incident review desk.</p></noscript>
+  <script src="app.js"></script>
+</body>
+</html>

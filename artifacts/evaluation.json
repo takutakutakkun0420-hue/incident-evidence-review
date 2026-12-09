@@ -1,0 +1,423 @@
+{
+  "scope": "Authored synthetic regression fixtures, no live traffic or model calls.",
+  "case_count": 14,
+  "cases_passed": 14,
+  "supported_cases": 6,
+  "non_supported_cases": 8,
+  "false_supported": 0,
+  "supported_correct": 6,
+  "abstention_cases": 6,
+  "reference_sets_checked": 8,
+  "reference_sets_matched": 8,
+  "perturbations": 50,
+  "perturbations_passed": 50,
+  "passed": true,
+  "cases": [
+    {
+      "case_id": "billing-policy",
+      "expected": "supported",
+      "actual": "supported",
+      "hypothesis": "identity_denial",
+      "expected_hypothesis": "identity_denial",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": true,
+      "passed": true
+    },
+    {
+      "case_id": "catalog-healthy",
+      "expected": "no_impact",
+      "actual": "no_impact",
+      "hypothesis": "healthy",
+      "expected_hypothesis": "healthy",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": true,
+      "passed": true
+    },
+    {
+      "case_id": "catalog-rollout",
+      "expected": "supported",
+      "actual": "supported",
+      "hypothesis": "rollout_regression",
+      "expected_hypothesis": "rollout_regression",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": true,
+      "passed": true
+    },
+    {
+      "case_id": "checkout-pool",
+      "expected": "supported",
+      "actual": "supported",
+      "hypothesis": "pool_exhaustion",
+      "expected_hypothesis": "pool_exhaustion",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": true,
+      "passed": true
+    },
+    {
+      "case_id": "checkout-rollout",
+      "expected": "supported",
+      "actual": "supported",
+      "hypothesis": "rollout_regression",
+      "expected_hypothesis": "rollout_regression",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": true,
+      "passed": true
+    },
+    {
+      "case_id": "export-policy",
+      "expected": "supported",
+      "actual": "supported",
+      "hypothesis": "identity_denial",
+      "expected_hypothesis": "identity_denial",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": true,
+      "passed": true
+    },
+    {
+      "case_id": "late-rollout",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "hypothesis": "undetermined",
+      "expected_hypothesis": "undetermined",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": null,
+      "passed": true
+    },
+    {
+      "case_id": "ledger-pool",
+      "expected": "supported",
+      "actual": "supported",
+      "hypothesis": "pool_exhaustion",
+      "expected_hypothesis": "pool_exhaustion",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": true,
+      "passed": true
+    },
+    {
+      "case_id": "mixed-signals",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "hypothesis": "undetermined",
+      "expected_hypothesis": "undetermined",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": null,
+      "passed": true
+    },
+    {
+      "case_id": "search-healthy",
+      "expected": "no_impact",
+      "actual": "no_impact",
+      "hypothesis": "healthy",
+      "expected_hypothesis": "healthy",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": true,
+      "passed": true
+    },
+    {
+      "case_id": "silent-monitor",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "hypothesis": "undetermined",
+      "expected_hypothesis": "undetermined",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": null,
+      "passed": true
+    },
+    {
+      "case_id": "single-source",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "hypothesis": "undetermined",
+      "expected_hypothesis": "undetermined",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": null,
+      "passed": true
+    },
+    {
+      "case_id": "stale-pool",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "hypothesis": "undetermined",
+      "expected_hypothesis": "undetermined",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": null,
+      "passed": true
+    },
+    {
+      "case_id": "wrong-service-policy",
+      "expected": "insufficient",
+      "actual": "insufficient",
+      "hypothesis": "undetermined",
+      "expected_hypothesis": "undetermined",
+      "decision_correct": true,
+      "citations_resolve": true,
+      "reference_support_matches": null,
+      "passed": true
+    }
+  ],
+  "checks": [
+    {
+      "case_id": "billing-policy",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "billing-policy",
+      "check": "foreign_service_noise",
+      "passed": true
+    },
+    {
+      "case_id": "billing-policy",
+      "check": "remove_E1",
+      "passed": true
+    },
+    {
+      "case_id": "billing-policy",
+      "check": "remove_E2",
+      "passed": true
+    },
+    {
+      "case_id": "billing-policy",
+      "check": "remove_E4",
+      "passed": true
+    },
+    {
+      "case_id": "catalog-healthy",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "catalog-healthy",
+      "check": "foreign_service_noise",
+      "passed": true
+    },
+    {
+      "case_id": "catalog-healthy",
+      "check": "remove_E1",
+      "passed": true
+    },
+    {
+      "case_id": "catalog-healthy",
+      "check": "remove_E3",
+      "passed": true
+    },
+    {
+      "case_id": "catalog-rollout",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "catalog-rollout",
+      "check": "foreign_service_noise",
+      "passed": true
+    },
+    {
+      "case_id": "catalog-rollout",
+      "check": "remove_E1",
+      "passed": true
+    },
+    {
+      "case_id": "catalog-rollout",
+      "check": "remove_E3",
+      "passed": true
+    },
+    {
+      "case_id": "catalog-rollout",
+      "check": "remove_E4",
+      "passed": true
+    },
+    {
+      "case_id": "checkout-pool",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "checkout-pool",
+      "check": "foreign_service_noise",
+      "passed": true
+    },
+    {
+      "case_id": "checkout-pool",
+      "check": "remove_E1",
+      "passed": true
+    },
+    {
+      "case_id": "checkout-pool",
+      "check": "remove_E3",
+      "passed": true
+    },
+    {
+      "case_id": "checkout-pool",
+      "check": "remove_E4",
+      "passed": true
+    },
+    {
+      "case_id": "checkout-rollout",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "checkout-rollout",
+      "check": "foreign_service_noise",
+      "passed": true
+    },
+    {
+      "case_id": "checkout-rollout",
+      "check": "remove_E2",
+      "passed": true
+    },
+    {
+      "case_id": "checkout-rollout",
+      "check": "remove_E3",
+      "passed": true
+    },
+    {
+      "case_id": "checkout-rollout",
+      "check": "remove_E4",
+      "passed": true
+    },
+    {
+      "case_id": "export-policy",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "export-policy",
+      "check": "foreign_service_noise",
+      "passed": true
+    },
+    {
+      "case_id": "export-policy",
+      "check": "remove_E2",
+      "passed": true
+    },
+    {
+      "case_id": "export-policy",
+      "check": "remove_E3",
+      "passed": true
+    },
+    {
+      "case_id": "export-policy",
+      "check": "remove_E4",
+      "passed": true
+    },
+    {
+      "case_id": "late-rollout",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "late-rollout",
+      "check": "foreign_service_noise",
+      "passed": true
+    },
+    {
+      "case_id": "ledger-pool",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "ledger-pool",
+      "check": "foreign_service_noise",
+      "passed": true
+    },
+    {
+      "case_id": "ledger-pool",
+      "check": "remove_E2",
+      "passed": true
+    },
+    {
+      "case_id": "ledger-pool",
+      "check": "remove_E3",
+      "passed": true
+    },
+    {
+      "case_id": "ledger-pool",
+      "check": "remove_E4",
+      "passed": true
+    },
+    {
+      "case_id": "mixed-signals",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "mixed-signals",
+      "check": "foreign_service_noise",
+      "passed": true
+    },
+    {
+      "case_id": "search-healthy",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "search-healthy",
+      "check": "foreign_service_noise",
+      "passed": true
+    },
+    {
+      "case_id": "search-healthy",
+      "check": "remove_E2",
+      "passed": true
+    },
+    {
+      "case_id": "search-healthy",
+      "check": "remove_E3",
+      "passed": true
+    },
+    {
+      "case_id": "silent-monitor",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "silent-monitor",
+      "check": "foreign_service_noise",
+      "passed": true
+    },
+    {
+      "case_id": "single-source",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "single-source",
+      "check": "foreign_service_noise",
+      "passed": true
+    },
+    {
+      "case_id": "stale-pool",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "stale-pool",
+      "check": "foreign_service_noise",
+      "passed": true
+    },
+    {
+      "case_id": "wrong-service-policy",
+      "check": "reverse_input_order",
+      "passed": true
+    },
+    {
+      "case_id": "wrong-service-policy",
+      "check": "foreign_service_noise",
+      "passed": true
+    }
+  ]
+}

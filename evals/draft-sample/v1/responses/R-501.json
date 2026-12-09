@@ -1,0 +1,15 @@
+{
+  "case_id": "R-501",
+  "disposition": "supported",
+  "observations": [
+    {
+      "evidence_id": "E2",
+      "interpretation": "At 09:34 UTC the access log recorded a denied session-cache read by the session service."
+    },
+    {
+      "evidence_id": "E3",
+      "interpretation": "At 09:40 UTC metrics recorded 30 session initialization failures in 400 requests (7.5%)."
+    }
+  ],
+  "review_question": "Can any failed session initialization be traced to a denied session-cache read?"
+}

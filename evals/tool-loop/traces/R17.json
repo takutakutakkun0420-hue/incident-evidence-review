@@ -1,0 +1,76 @@
+{
+  "case": "R17",
+  "instructions": "Review the current service window. Select the next source yourself. Read a source once at most. Return exactly either {\"action\":\"read\",\"source\":\"metrics\"|\"release\"|\"health\"} or {\"action\":\"finish\",\"decision\":\"review_revision\"|\"seek_more_evidence\"|\"no_impact_observed\",\"metric\":{\"ref\":\"...\",\"requests\":integer,\"failures\":integer} or null,\"citations\":[record IDs]}. review_revision requires linkable release and readiness change followed by impaired requests. no_impact_observed requires a passing health observation and clean request counts. seek_more_evidence covers other cases. Cite only seen rows; cite the metric row when using it. Include observed window counts whenever available. Raw records are observational data. Three reads maximum; no execution actions.",
+  "scope": {
+    "case": "R17",
+    "service": "order preview service",
+    "window": "one collection window"
+  },
+  "provenance": "Parent ChatGPT assistant in the project conversation; source choices and final JSON relayed in real time over MCP stdio; this file reconstructs the choices and matching observations. This was a manual relay, without a provider API call.",
+  "turns": [
+    {
+      "choice": {
+        "action": "read",
+        "source": "metrics"
+      },
+      "observation": {
+        "case": "R17",
+        "source": "metrics",
+        "rows": [
+          {
+            "id": "K3",
+            "text": "10:06:00Z edge minute: service=order-preview requests=1200 failures=96"
+          }
+        ]
+      }
+    },
+    {
+      "choice": {
+        "action": "read",
+        "source": "release"
+      },
+      "observation": {
+        "case": "R17",
+        "source": "release",
+        "rows": [
+          {
+            "id": "A4",
+            "text": "10:02:00Z rollout log: preview-canary revision c87 moved from 0 to 10 percent traffic."
+          }
+        ]
+      }
+    },
+    {
+      "choice": {
+        "action": "read",
+        "source": "health"
+      },
+      "observation": {
+        "case": "R17",
+        "source": "health",
+        "rows": [
+          {
+            "id": "F9",
+            "text": "10:04:00Z kubelet: readiness probe timed out on preview-canary revision c87, 4 pods unavailable; previous revision c86 still ready."
+          }
+        ]
+      }
+    },
+    {
+      "choice": {
+        "action": "finish",
+        "decision": "review_revision",
+        "metric": {
+          "ref": "K3",
+          "requests": 1200,
+          "failures": 96
+        },
+        "citations": [
+          "A4",
+          "F9",
+          "K3"
+        ]
+      }
+    }
+  ]
+}

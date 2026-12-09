@@ -1,0 +1,19 @@
+{
+  "case_id": "R-172",
+  "disposition": "supported",
+  "observations": [
+    {
+      "evidence_id": "E2",
+      "interpretation": "At 09:30 UTC the release controller deployed checkout-api r185, replacing r184."
+    },
+    {
+      "evidence_id": "E3",
+      "interpretation": "At 09:33 UTC Kubernetes recorded failed HTTP readiness checks on pods running the new r185 revision."
+    },
+    {
+      "evidence_id": "E4",
+      "interpretation": "At 09:37 UTC the edge recorded 153 failed checkout requests out of 1,800. The timing supports the hypothesis that the r185 readiness failures contributed to the errors."
+    }
+  ],
+  "review_question": "How many checkout endpoints remained ready to serve requests when the edge errors occurred?"
+}

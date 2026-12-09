@@ -1,0 +1,27 @@
+{
+  "case_id": "R-620",
+  "disposition": "supported",
+  "observations": [
+    {
+      "evidence_id": "E1",
+      "interpretation": "The deployment audit recorded revision s42 reaching settlement-api at 09:28 UTC."
+    },
+    {
+      "evidence_id": "E2",
+      "interpretation": "At 09:30 UTC all 75 settlement pool slots were active and 30 waiters were queued."
+    },
+    {
+      "evidence_id": "E3",
+      "interpretation": "At 09:32 UTC Kubernetes reported readiness failures on settlement pods running s42."
+    },
+    {
+      "evidence_id": "E4",
+      "interpretation": "At 09:36 UTC the application logged timeouts while acquiring settlement-writer connections."
+    },
+    {
+      "evidence_id": "E5",
+      "interpretation": "At 09:41 UTC service metrics recorded 219 errors across 1,930 settlement requests."
+    }
+  ],
+  "review_question": "Which failed requests, if any, can be linked to an s42 pod or a settlement-writer connection timeout?"
+}

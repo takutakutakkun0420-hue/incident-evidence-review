@@ -1,0 +1,25 @@
+{
+  "scope": "two synthetic windows; archived ChatGPT decisions replayed over real MCP stdio",
+  "cases": [
+    {
+      "case": "R17",
+      "read_order": [
+        "metrics",
+        "release",
+        "health"
+      ],
+      "counter_verified": true,
+      "decision_matches_label": true
+    },
+    {
+      "case": "R29",
+      "read_order": [
+        "metrics",
+        "health"
+      ],
+      "counter_verified": true,
+      "decision_matches_label": true
+    }
+  ],
+  "provider_api_called": false
+}

@@ -1,0 +1,41 @@
+{
+  "id": "ind-01",
+  "title": "Preview requests returning errors",
+  "brief": "The editor team has received reports that new previews fail to load.",
+  "service": "preview-renderer",
+  "region": "eu-west-1",
+  "opened_at": "2026-12-08T09:32:00Z",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-12-08T09:28:00Z",
+      "source": "deployment_audit",
+      "kind": "revision_deployed",
+      "service": "preview-renderer",
+      "region": "eu-west-1",
+      "summary": "The preview-renderer deployment advanced to revision preview-731.",
+      "revision": "preview-731"
+    },
+    {
+      "id": "E2",
+      "at": "2026-12-08T09:30:00Z",
+      "source": "kube_events",
+      "kind": "revision_unready",
+      "service": "preview-renderer",
+      "region": "eu-west-1",
+      "summary": "Pods running preview-731 failed their readiness checks.",
+      "revision": "preview-731"
+    },
+    {
+      "id": "E3",
+      "at": "2026-12-08T09:32:00Z",
+      "source": "service_metrics",
+      "kind": "request_errors",
+      "service": "preview-renderer",
+      "region": "eu-west-1",
+      "summary": "45 of 500 preview requests failed in this interval.",
+      "requests": 500,
+      "failures": 45
+    }
+  ]
+}

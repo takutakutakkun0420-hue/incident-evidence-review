@@ -1,0 +1,16 @@
+{
+  "checkout-rollout": ["supported", "rollout_regression", ["E2", "E3", "E4"]],
+  "catalog-rollout": ["supported", "rollout_regression", ["E1", "E3", "E4"]],
+  "billing-policy": ["supported", "identity_denial", ["E1", "E2", "E4"]],
+  "export-policy": ["supported", "identity_denial", ["E2", "E3", "E4"]],
+  "checkout-pool": ["supported", "pool_exhaustion", ["E1", "E3", "E4"]],
+  "ledger-pool": ["supported", "pool_exhaustion", ["E2", "E3", "E4"]],
+  "search-healthy": ["no_impact", "healthy", ["E2", "E3"]],
+  "catalog-healthy": ["no_impact", "healthy", ["E1", "E3"]],
+  "late-rollout": ["insufficient", "undetermined", []],
+  "wrong-service-policy": ["insufficient", "undetermined", []],
+  "stale-pool": ["insufficient", "undetermined", []],
+  "single-source": ["insufficient", "undetermined", []],
+  "mixed-signals": ["insufficient", "undetermined", []],
+  "silent-monitor": ["insufficient", "undetermined", []]
+}

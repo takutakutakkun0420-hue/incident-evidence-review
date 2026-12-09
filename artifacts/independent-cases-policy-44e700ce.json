@@ -1,0 +1,93 @@
+{
+  "policy_sha256": "44e700cec4c39299123d4c9a4a78e8e396d1b902099ebbc41fca502d485b62d2",
+  "raw_pair_matches": 3,
+  "semantic_pair_matches": 6,
+  "disposition_matches": 6,
+  "cases": 6,
+  "results": [
+    {
+      "case": "ind-01",
+      "expected": [
+        "supported",
+        "rollout_regression"
+      ],
+      "actual": [
+        "supported",
+        "rollout_regression"
+      ],
+      "disposition_matched": true,
+      "raw_pair_matched": true,
+      "semantic_pair_matched": true
+    },
+    {
+      "case": "ind-02",
+      "expected": [
+        "supported",
+        "identity_denial"
+      ],
+      "actual": [
+        "supported",
+        "identity_denial"
+      ],
+      "disposition_matched": true,
+      "raw_pair_matched": true,
+      "semantic_pair_matched": true
+    },
+    {
+      "case": "ind-03",
+      "expected": [
+        "supported",
+        "pool_exhaustion"
+      ],
+      "actual": [
+        "supported",
+        "pool_exhaustion"
+      ],
+      "disposition_matched": true,
+      "raw_pair_matched": true,
+      "semantic_pair_matched": true
+    },
+    {
+      "case": "ind-04",
+      "expected": [
+        "insufficient",
+        null
+      ],
+      "actual": [
+        "insufficient",
+        "undetermined"
+      ],
+      "disposition_matched": true,
+      "raw_pair_matched": false,
+      "semantic_pair_matched": true
+    },
+    {
+      "case": "ind-05",
+      "expected": [
+        "insufficient",
+        null
+      ],
+      "actual": [
+        "insufficient",
+        "undetermined"
+      ],
+      "disposition_matched": true,
+      "raw_pair_matched": false,
+      "semantic_pair_matched": true
+    },
+    {
+      "case": "ind-06",
+      "expected": [
+        "no_impact",
+        null
+      ],
+      "actual": [
+        "no_impact",
+        "healthy"
+      ],
+      "disposition_matched": true,
+      "raw_pair_matched": false,
+      "semantic_pair_matched": true
+    }
+  ]
+}

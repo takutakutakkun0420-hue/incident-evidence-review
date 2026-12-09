@@ -1,0 +1,50 @@
+{
+  "id": "export-policy",
+  "title": "Regional report exports begin returning errors",
+  "service": "report-jobs",
+  "region": "us-east-1",
+  "opened_at": "2026-11-07T09:42:00Z",
+  "brief": "Two export principals changed permissions this morning. Determine whether either change connects to the failing service.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-07T09:26:00Z",
+      "source": "access_log",
+      "service": "report-jobs",
+      "kind": "access_denied",
+      "summary": "A development runner was denied access to sandbox-reports.",
+      "principal": "dev-runner",
+      "resource": "sandbox-reports"
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-07T09:29:00Z",
+      "source": "iam_audit",
+      "service": "report-jobs",
+      "kind": "binding_removed",
+      "summary": "The audit stream recorded removal of report-jobs-sa access to month-end-reports.",
+      "principal": "report-jobs-sa",
+      "resource": "month-end-reports"
+    },
+    {
+      "id": "E3",
+      "at": "2026-11-07T09:34:00Z",
+      "source": "access_log",
+      "service": "report-jobs",
+      "kind": "access_denied",
+      "summary": "The data-plane access log denied report-jobs-sa on month-end-reports.",
+      "principal": "report-jobs-sa",
+      "resource": "month-end-reports"
+    },
+    {
+      "id": "E4",
+      "at": "2026-11-07T09:41:00Z",
+      "source": "service_metrics",
+      "service": "report-jobs",
+      "kind": "request_errors",
+      "summary": "Report generation failed on 110 of 770 requests.",
+      "requests": 770,
+      "failures": 110
+    }
+  ]
+}

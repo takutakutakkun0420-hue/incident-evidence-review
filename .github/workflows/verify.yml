@@ -1,0 +1,40 @@
+name: Verify evidence review
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12"]
+        # Optional: the one platform verified locally (CPython 3.12.12, macOS arm64).
+        # include:
+        #   - os: macos-latest
+        #     python: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install pinned dependencies
+        run: python -m pip install -c constraints-pinned.txt -r requirements-mcp.txt -r requirements-review.txt
+      - run: python -m pip check
+      - name: Record interpreter and resolved versions
+        run: |
+          python -VV
+          python -m pip freeze --all
+          python -c 'import sqlite3; print("SQLite runtime version:", sqlite3.sqlite_version)'
+      - run: python -m unittest discover -s tests -v
+      - run: python -m incident_review eval
+      - name: Regenerate the six archived result files
+        run: |
+          python -m incident_review.tool_loop replay > artifacts/tool-loop-replay.json
+          python tools/replay_draft_sample.py > artifacts/draft-sample-results.json
+          python tools/independent_replay.py > artifacts/independent-cases.json
+          python -m review_gate > artifacts/review-receipt.json
+          python tools/build_demo.py
+      - name: Fail if any regenerated file differs from the committed one
+        run: git diff --exit-code -- artifacts/tool-loop-replay.json artifacts/draft-sample-results.json artifacts/independent-cases.json artifacts/review-receipt.json artifacts/evaluation.json artifacts/incident-evidence-demo.html

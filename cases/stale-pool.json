@@ -1,0 +1,41 @@
+{
+  "id": "stale-pool",
+  "title": "Current invoice errors follow old pool warnings",
+  "service": "invoice-api",
+  "region": "us-west-2",
+  "opened_at": "2026-11-15T09:42:00Z",
+  "brief": "An old pool saturation chart is attached to a new incident. Decide what the current observations actually support.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-15T08:53:00Z",
+      "source": "pool_metrics",
+      "service": "invoice-api",
+      "kind": "pool_saturated",
+      "summary": "The invoice pool reached 60 of 60 active connections with 12 waiters.",
+      "pool": "invoices",
+      "in_use": 60,
+      "capacity": 60,
+      "waiters": 12
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-15T08:59:00Z",
+      "source": "application_log",
+      "service": "invoice-api",
+      "kind": "acquire_timeout",
+      "summary": "The invoice API reported a checkout timeout on pool invoices.",
+      "pool": "invoices"
+    },
+    {
+      "id": "E3",
+      "at": "2026-11-15T09:39:00Z",
+      "source": "service_metrics",
+      "service": "invoice-api",
+      "kind": "request_errors",
+      "summary": "New metrics show 54 failed requests out of 600.",
+      "requests": 600,
+      "failures": 54
+    }
+  ]
+}

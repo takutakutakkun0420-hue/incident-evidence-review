@@ -1,0 +1,48 @@
+{
+  "id": "billing-policy",
+  "title": "Invoice exports lose access to their document store",
+  "service": "billing-export",
+  "region": "ap-northeast-1",
+  "opened_at": "2026-11-05T09:42:00Z",
+  "brief": "Finance users reported failed invoice exports. A region-wide storage alert also appeared in the operator channel.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-05T09:28:00Z",
+      "source": "iam_audit",
+      "service": "billing-export",
+      "kind": "binding_removed",
+      "summary": "The billing-export identity lost read access to the invoice archive.",
+      "principal": "billing-export-sa",
+      "resource": "invoice-archive"
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-05T09:33:00Z",
+      "source": "access_log",
+      "service": "billing-export",
+      "kind": "access_denied",
+      "summary": "The storage access log denied billing-export-sa a read on invoice-archive.",
+      "principal": "billing-export-sa",
+      "resource": "invoice-archive"
+    },
+    {
+      "id": "E3",
+      "at": "2026-11-05T09:35:00Z",
+      "source": "operator_note",
+      "service": "billing-export",
+      "kind": "note",
+      "summary": "An operator mentioned an unrelated storage maintenance bulletin."
+    },
+    {
+      "id": "E4",
+      "at": "2026-11-05T09:39:00Z",
+      "source": "service_metrics",
+      "service": "billing-export",
+      "kind": "request_errors",
+      "summary": "The export API returned 80 errors across 700 requests.",
+      "requests": 700,
+      "failures": 80
+    }
+  ]
+}

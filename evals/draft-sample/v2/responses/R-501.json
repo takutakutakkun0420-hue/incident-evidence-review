@@ -1,0 +1,15 @@
+{
+  "case_id": "R-501",
+  "disposition": "insufficient",
+  "observations": [
+    {
+      "evidence_id": "E2",
+      "interpretation": "At 09:34 UTC the access log recorded a denied session-api read on session-cache. The event gives no initiating change that explains the denial."
+    },
+    {
+      "evidence_id": "E3",
+      "interpretation": "At 09:40 UTC session initialization failed in 30 of 400 requests. These counts establish impact but do not tie individual failures to the denied read."
+    }
+  ],
+  "review_question": "What evidence identifies a change to session-api access to session-cache before the denied read?"
+}

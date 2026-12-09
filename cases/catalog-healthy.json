@@ -1,0 +1,38 @@
+{
+  "id": "catalog-healthy",
+  "title": "Catalog page has a lone support report",
+  "service": "catalog-web",
+  "region": "ap-northeast-1",
+  "opened_at": "2026-11-12T09:42:00Z",
+  "brief": "Support received one report about an old catalog URL. The question is limited to the observed service window.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-12T09:36:00Z",
+      "source": "synthetic_probe",
+      "service": "catalog-web",
+      "kind": "probe_passed",
+      "summary": "Four of four catalog smoke journeys completed successfully.",
+      "attempts": 4,
+      "successes": 4
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-12T09:39:00Z",
+      "source": "operator_note",
+      "service": "catalog-web",
+      "kind": "note",
+      "summary": "A single customer reported a retired link without a time or request identifier."
+    },
+    {
+      "id": "E3",
+      "at": "2026-11-12T09:40:00Z",
+      "source": "service_metrics",
+      "service": "catalog-web",
+      "kind": "requests_healthy",
+      "summary": "Catalog request metrics show zero failures across 1,640 requests.",
+      "requests": 1640,
+      "failures": 0
+    }
+  ]
+}

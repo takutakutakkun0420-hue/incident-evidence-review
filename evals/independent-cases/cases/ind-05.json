@@ -1,0 +1,43 @@
+{
+  "id": "ind-05",
+  "title": "Attachment reader error spike",
+  "brief": "On-call is checking the error spike against recent storage permission changes.",
+  "service": "attachment-reader",
+  "region": "us-west-2",
+  "opened_at": "2026-12-08T11:24:00Z",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-12-08T11:20:00Z",
+      "source": "iam_audit",
+      "kind": "binding_removed",
+      "service": "attachment-reader",
+      "region": "us-west-2",
+      "summary": "A housekeeping change removed the attachment reader\u2019s binding on the archive bucket.",
+      "principal": "svc-attachment-reader",
+      "resource": "bucket/attachment-archive"
+    },
+    {
+      "id": "E2",
+      "at": "2026-12-08T11:22:00Z",
+      "source": "access_log",
+      "kind": "access_denied",
+      "service": "attachment-reader",
+      "region": "us-west-2",
+      "summary": "The same identity was denied when retrieving an attachment from the live bucket.",
+      "principal": "svc-attachment-reader",
+      "resource": "bucket/attachment-live"
+    },
+    {
+      "id": "E3",
+      "at": "2026-12-08T11:24:00Z",
+      "source": "service_metrics",
+      "kind": "request_errors",
+      "service": "attachment-reader",
+      "region": "us-west-2",
+      "summary": "40 of 400 attachment reads failed.",
+      "requests": 400,
+      "failures": 40
+    }
+  ]
+}

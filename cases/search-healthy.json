@@ -1,0 +1,39 @@
+{
+  "id": "search-healthy",
+  "title": "Search alert with successful independent checks",
+  "service": "search-api",
+  "region": "us-west-2",
+  "opened_at": "2026-11-11T09:42:00Z",
+  "brief": "A delayed notification arrives after a search release. The operator needs to know whether current traffic shows impact.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-11T09:28:00Z",
+      "source": "deployment_audit",
+      "service": "search-api",
+      "kind": "revision_deployed",
+      "summary": "The rollout completed with search revision s233.",
+      "revision": "s233"
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-11T09:36:00Z",
+      "source": "service_metrics",
+      "service": "search-api",
+      "kind": "requests_healthy",
+      "summary": "Search recorded one failed request out of 2,000.",
+      "requests": 2000,
+      "failures": 1
+    },
+    {
+      "id": "E3",
+      "at": "2026-11-11T09:40:00Z",
+      "source": "synthetic_probe",
+      "service": "search-api",
+      "kind": "probe_passed",
+      "summary": "All five independent synthetic searches returned expected results.",
+      "attempts": 5,
+      "successes": 5
+    }
+  ]
+}

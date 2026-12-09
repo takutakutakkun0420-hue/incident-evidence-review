@@ -1,0 +1,44 @@
+{
+  "id": "ind-03",
+  "title": "Search endpoint errors under load",
+  "brief": "The search endpoint began failing during the morning load increase.",
+  "service": "catalog-search",
+  "region": "ap-southeast-2",
+  "opened_at": "2026-12-08T10:39:00Z",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-12-08T10:35:00Z",
+      "source": "pool_metrics",
+      "kind": "pool_saturated",
+      "service": "catalog-search",
+      "region": "ap-southeast-2",
+      "summary": "All 32 connections in the search-index pool were in use and 19 clients were queued.",
+      "pool": "search-index",
+      "in_use": 32,
+      "capacity": 32,
+      "waiters": 19
+    },
+    {
+      "id": "E2",
+      "at": "2026-12-08T10:37:00Z",
+      "source": "application_log",
+      "kind": "acquire_timeout",
+      "service": "catalog-search",
+      "region": "ap-southeast-2",
+      "summary": "A request exceeded the time limit for obtaining a connection to search-index.",
+      "pool": "search-index"
+    },
+    {
+      "id": "E3",
+      "at": "2026-12-08T10:39:00Z",
+      "source": "service_metrics",
+      "kind": "request_errors",
+      "service": "catalog-search",
+      "region": "ap-southeast-2",
+      "summary": "93 of 900 catalog searches failed.",
+      "requests": 900,
+      "failures": 93
+    }
+  ]
+}

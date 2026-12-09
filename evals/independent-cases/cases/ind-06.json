@@ -1,0 +1,42 @@
+{
+  "id": "ind-06",
+  "title": "Notification service release check",
+  "brief": "Support requested a release check after a customer reported a late notification.",
+  "service": "notification-api",
+  "region": "ca-central-1",
+  "opened_at": "2026-12-08T11:52:00Z",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-12-08T11:48:00Z",
+      "source": "deployment_audit",
+      "kind": "revision_deployed",
+      "service": "notification-api",
+      "region": "ca-central-1",
+      "summary": "The notification deployment advanced to revision notify-208.",
+      "revision": "notify-208"
+    },
+    {
+      "id": "E2",
+      "at": "2026-12-08T11:51:00Z",
+      "source": "service_metrics",
+      "kind": "requests_healthy",
+      "service": "notification-api",
+      "region": "ca-central-1",
+      "summary": "All 720 notification requests completed successfully.",
+      "requests": 720,
+      "failures": 0
+    },
+    {
+      "id": "E3",
+      "at": "2026-12-08T11:52:00Z",
+      "source": "synthetic_probe",
+      "kind": "probe_passed",
+      "service": "notification-api",
+      "region": "ca-central-1",
+      "summary": "All 12 synthetic notification requests succeeded.",
+      "attempts": 12,
+      "successes": 12
+    }
+  ]
+}

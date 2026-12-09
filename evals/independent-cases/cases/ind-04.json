@@ -1,0 +1,64 @@
+{
+  "id": "ind-04",
+  "title": "Reservation endpoint errors",
+  "brief": "The reservation service is failing for customers who are holding seats.",
+  "service": "seat-reservation",
+  "region": "eu-central-1",
+  "opened_at": "2026-12-08T11:07:00Z",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-12-08T11:01:00Z",
+      "source": "deployment_audit",
+      "kind": "revision_deployed",
+      "service": "seat-reservation",
+      "region": "eu-central-1",
+      "summary": "The reservation deployment advanced to revision seats-111.",
+      "revision": "seats-111"
+    },
+    {
+      "id": "E2",
+      "at": "2026-12-08T11:02:00Z",
+      "source": "pool_metrics",
+      "kind": "pool_saturated",
+      "service": "seat-reservation",
+      "region": "eu-central-1",
+      "summary": "All 48 database connections were in use and 13 callers were queued.",
+      "pool": "seat-writer",
+      "in_use": 48,
+      "capacity": 48,
+      "waiters": 13
+    },
+    {
+      "id": "E3",
+      "at": "2026-12-08T11:03:00Z",
+      "source": "kube_events",
+      "kind": "revision_unready",
+      "service": "seat-reservation",
+      "region": "eu-central-1",
+      "summary": "New reservation pods at seats-111 were reported unready.",
+      "revision": "seats-111"
+    },
+    {
+      "id": "E4",
+      "at": "2026-12-08T11:04:00Z",
+      "source": "application_log",
+      "kind": "acquire_timeout",
+      "service": "seat-reservation",
+      "region": "eu-central-1",
+      "summary": "A seat hold request timed out waiting for seat-writer.",
+      "pool": "seat-writer"
+    },
+    {
+      "id": "E5",
+      "at": "2026-12-08T11:07:00Z",
+      "source": "service_metrics",
+      "kind": "request_errors",
+      "service": "seat-reservation",
+      "region": "eu-central-1",
+      "summary": "100 of 800 reservation requests failed.",
+      "requests": 800,
+      "failures": 100
+    }
+  ]
+}

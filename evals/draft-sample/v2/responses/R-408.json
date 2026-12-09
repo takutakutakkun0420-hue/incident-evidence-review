@@ -1,0 +1,6 @@
+{
+  "case_id": "R-408",
+  "disposition": "insufficient",
+  "observations": [],
+  "review_question": "What request metrics or independent probe results are available for profile-read around 09:42 UTC?"
+}

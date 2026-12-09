@@ -1,0 +1,4 @@
+{
+  "R17": {"decision":"review_revision","metric":{"ref":"K3","requests":1200,"failures":96}},
+  "R29": {"decision":"seek_more_evidence","metric":{"ref":"J7","requests":840,"failures":0}}
+}

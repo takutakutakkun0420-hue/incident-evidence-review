@@ -1,0 +1,113 @@
+{
+  "runs": {
+    "v1": {
+      "cases": [
+        {
+          "case_id": "R-172",
+          "reference_disposition": "supported",
+          "candidate_disposition": "supported",
+          "agrees_with_reference": true,
+          "structurally_valid": true,
+          "status": "validated",
+          "fixture": "checkout-rollout"
+        },
+        {
+          "case_id": "R-620",
+          "reference_disposition": "insufficient",
+          "candidate_disposition": "supported",
+          "agrees_with_reference": false,
+          "structurally_valid": false,
+          "status": "policy_conflict",
+          "reason": "candidate disagrees with local disposition",
+          "fixture": "mixed-signals"
+        },
+        {
+          "case_id": "R-501",
+          "reference_disposition": "insufficient",
+          "candidate_disposition": "supported",
+          "agrees_with_reference": false,
+          "structurally_valid": false,
+          "status": "policy_conflict",
+          "reason": "candidate disagrees with local disposition",
+          "fixture": "wrong-service-policy"
+        },
+        {
+          "case_id": "R-290",
+          "reference_disposition": "no_impact",
+          "candidate_disposition": "no_impact",
+          "agrees_with_reference": true,
+          "structurally_valid": true,
+          "status": "validated",
+          "fixture": "catalog-healthy"
+        },
+        {
+          "case_id": "R-408",
+          "reference_disposition": "insufficient",
+          "candidate_disposition": "insufficient",
+          "agrees_with_reference": true,
+          "structurally_valid": true,
+          "status": "validated",
+          "fixture": "silent-monitor"
+        }
+      ],
+      "validated": 3,
+      "reference_agreement": 3
+    },
+    "v2": {
+      "cases": [
+        {
+          "case_id": "R-172",
+          "reference_disposition": "supported",
+          "candidate_disposition": "supported",
+          "agrees_with_reference": true,
+          "structurally_valid": true,
+          "status": "validated",
+          "fixture": "checkout-rollout"
+        },
+        {
+          "case_id": "R-620",
+          "reference_disposition": "insufficient",
+          "candidate_disposition": "insufficient",
+          "agrees_with_reference": true,
+          "structurally_valid": true,
+          "status": "validated",
+          "fixture": "mixed-signals"
+        },
+        {
+          "case_id": "R-501",
+          "reference_disposition": "insufficient",
+          "candidate_disposition": "insufficient",
+          "agrees_with_reference": true,
+          "structurally_valid": true,
+          "status": "validated",
+          "fixture": "wrong-service-policy"
+        },
+        {
+          "case_id": "R-290",
+          "reference_disposition": "no_impact",
+          "candidate_disposition": "no_impact",
+          "agrees_with_reference": true,
+          "structurally_valid": true,
+          "status": "validated",
+          "fixture": "catalog-healthy"
+        },
+        {
+          "case_id": "R-408",
+          "reference_disposition": "insufficient",
+          "candidate_disposition": "insufficient",
+          "agrees_with_reference": true,
+          "structurally_valid": true,
+          "status": "validated",
+          "fixture": "silent-monitor"
+        }
+      ],
+      "validated": 5,
+      "reference_agreement": 5
+    }
+  },
+  "sample_count": 5,
+  "setting": "Two separate ChatGPT coding-assistant sessions, one batch of five per session.",
+  "input_scope": "Only policy-selected synthetic records. Neutral aliases hide scenario names.",
+  "attempts_per_case_per_version": 1,
+  "interpretation": "Development sample reused after prompt revision. Held-out quality, Claude performance and production accuracy unmeasured."
+}

@@ -1,0 +1,10 @@
+{
+  "case_id": "checkout-rollout",
+  "disposition": "supported",
+  "observations": [
+    {"evidence_id":"E2", "interpretation":"The change record identifies checkout revision r185."},
+    {"evidence_id":"E3", "interpretation":"Readiness checks failed for pods with that same revision."},
+    {"evidence_id":"E4", "interpretation":"Edge metrics counted 153 failures in 1,800 requests."}
+  ],
+  "review_question": "Did the previous revision serve comparable traffic successfully during this interval?"
+}

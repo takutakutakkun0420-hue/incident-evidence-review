@@ -1,0 +1,50 @@
+{
+  "id": "ledger-pool",
+  "title": "Ledger queries wait while a separate rollout proceeds",
+  "service": "ledger-query",
+  "region": "eu-central-1",
+  "opened_at": "2026-11-10T09:42:00Z",
+  "brief": "A new application version is the first suspect in the team chat. Assess the telemetry for the ledger service.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-10T09:26:00Z",
+      "source": "deployment_audit",
+      "service": "audit-worker",
+      "kind": "revision_deployed",
+      "summary": "A neighboring audit worker advanced to revision a45.",
+      "revision": "a45"
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-10T09:29:00Z",
+      "source": "pool_metrics",
+      "service": "ledger-query",
+      "kind": "pool_saturated",
+      "summary": "The ledger reader used 97 of 100 connections; 23 requests were queued.",
+      "pool": "ledger-reader",
+      "in_use": 97,
+      "capacity": 100,
+      "waiters": 23
+    },
+    {
+      "id": "E3",
+      "at": "2026-11-10T09:35:00Z",
+      "source": "application_log",
+      "service": "ledger-query",
+      "kind": "acquire_timeout",
+      "summary": "Application traces recorded connection-checkout timeouts for ledger-reader.",
+      "pool": "ledger-reader"
+    },
+    {
+      "id": "E4",
+      "at": "2026-11-10T09:40:00Z",
+      "source": "service_metrics",
+      "service": "ledger-query",
+      "kind": "request_errors",
+      "summary": "The API failed 98 of 1,500 ledger queries.",
+      "requests": 1500,
+      "failures": 98
+    }
+  ]
+}

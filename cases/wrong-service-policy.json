@@ -1,0 +1,40 @@
+{
+  "id": "wrong-service-policy",
+  "title": "Two services report different access changes",
+  "service": "session-api",
+  "region": "us-east-1",
+  "opened_at": "2026-11-14T09:42:00Z",
+  "brief": "A policy change happened in the same account. Evaluate whether it explains session-api failures in the requested scope.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-14T09:28:00Z",
+      "source": "iam_audit",
+      "service": "thumbnail-worker",
+      "kind": "binding_removed",
+      "summary": "The thumbnail worker lost access to thumbnail-assets.",
+      "principal": "render-sa",
+      "resource": "thumbnail-assets"
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-14T09:34:00Z",
+      "source": "access_log",
+      "service": "session-api",
+      "kind": "access_denied",
+      "summary": "Session service was denied a read on session-cache.",
+      "principal": "session-sa",
+      "resource": "session-cache"
+    },
+    {
+      "id": "E3",
+      "at": "2026-11-14T09:40:00Z",
+      "source": "service_metrics",
+      "service": "session-api",
+      "kind": "request_errors",
+      "summary": "Session initialization failed in 30 of 400 requests.",
+      "requests": 400,
+      "failures": 30
+    }
+  ]
+}

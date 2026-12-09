@@ -1,0 +1,46 @@
+{
+  "id": "checkout-rollout",
+  "title": "Checkout failures after a canary release",
+  "service": "checkout-api",
+  "region": "ap-northeast-1",
+  "opened_at": "2026-11-03T09:42:00Z",
+  "brief": "During morning checkout traffic, the on-call team received both a slow-payment notification and a release update. Identify which observations justify a working hypothesis.",
+  "evidence": [
+    {
+      "id": "E1",
+      "at": "2026-11-03T09:25:00Z",
+      "source": "operator_note",
+      "service": "checkout-api",
+      "kind": "note",
+      "summary": "A payment partner reported increased latency in a different region."
+    },
+    {
+      "id": "E2",
+      "at": "2026-11-03T09:30:00Z",
+      "source": "deployment_audit",
+      "service": "checkout-api",
+      "kind": "revision_deployed",
+      "summary": "The release controller advanced checkout-api from r184 to r185.",
+      "revision": "r185"
+    },
+    {
+      "id": "E3",
+      "at": "2026-11-03T09:33:00Z",
+      "source": "kube_events",
+      "service": "checkout-api",
+      "kind": "revision_unready",
+      "summary": "Pods carrying revision r185 failed the HTTP readiness check.",
+      "revision": "r185"
+    },
+    {
+      "id": "E4",
+      "at": "2026-11-03T09:37:00Z",
+      "source": "service_metrics",
+      "service": "checkout-api",
+      "kind": "request_errors",
+      "summary": "Edge metrics recorded 153 failed requests out of 1,800 checkout requests.",
+      "requests": 1800,
+      "failures": 153
+    }
+  ]
+}

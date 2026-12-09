@@ -1,0 +1,19 @@
+{
+  "case_id": "R-172",
+  "disposition": "supported",
+  "observations": [
+    {
+      "evidence_id": "E2",
+      "interpretation": "At 09:30 UTC the release controller moved checkout-api from r184 to r185."
+    },
+    {
+      "evidence_id": "E3",
+      "interpretation": "At 09:33 UTC pods on r185 failed their HTTP readiness check."
+    },
+    {
+      "evidence_id": "E4",
+      "interpretation": "At 09:37 UTC the edge recorded 153 failures among 1,800 checkout requests (8.5%)."
+    }
+  ],
+  "review_question": "What evidence links the r185 readiness failures to the failed checkout requests?"
+}
