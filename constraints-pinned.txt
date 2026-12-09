@@ -4,7 +4,16 @@
 # requirements-mcp.txt and requirements-review.txt in an empty virtual environment on 2026-12-09,
 # and that were then re-installed from this file in a second empty environment.
 # Verified on 2026-12-09 with: CPython 3.12.12, macOS 26.5.1, arm64 (wheel tag macosx_11_0_arm64), pip 25.0.1.
-# Not verified on: Python 3.11, Linux, Windows, x86_64, or any hosted CI runner.
+# Also verified on 2026-12-09 in hosted CI, on the initial commit e6579b68074fefd57a8d9d5ad6e969890581e796,
+# by GitHub Actions run 48244110319:
+#   https://github.com/takutakutakkun0420-hue/incident-evidence-review/actions/runs/48244110319
+# Its two jobs ran on Ubuntu 26.04.1 LTS, x86_64, runner image ubuntu-26.04 version 20261129.15.1:
+#   CPython 3.11.18, pip 26.3, SQLite 3.46.1 (setuptools 79.0.1 was also present in this environment)
+#   CPython 3.12.16, pip 26.3, SQLite 3.46.1
+# In each job all 29 pinned versions below were installed, pip check passed and the 89 test methods passed.
+# That run covers that commit only.
+# Not verified on: Windows, Linux arm64, macOS x86_64, or any Python release, operating system or
+# runner image not named above.
 # Python 3.10 cannot use this file: seven of these versions declare Requires-Python >=3.11.
 #
 # What this is not: a hash-verified lock. It pins versions only. It carries no --hash entries and

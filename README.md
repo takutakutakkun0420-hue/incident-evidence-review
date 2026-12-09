@@ -15,7 +15,7 @@ The browser keeps reviewer notes per case on that device when local storage is a
 
 ## Run from source
 
-Use Python 3.11 or later from the project root. Only CPython 3.12.12 on macOS arm64 has been run. See [verified environment](#verified-environment). The core, HTTP server, evaluator, and optional HTTPS adapter use the standard library. The MCP server has a separate dependency.
+Use Python 3.11 or later from the project root. It has been run on CPython 3.12.12 on macOS arm64 locally, and on CPython 3.11.18 and 3.12.16 on a hosted Linux x86_64 runner. Other combinations have not been run. See [verified environment](#verified-environment). The core, HTTP server, evaluator, and optional HTTPS adapter use the standard library. The MCP server has a separate dependency.
 
 ```sh
 python3 -m incident_review eval
@@ -53,15 +53,17 @@ Without the MCP SDK, the MCP tests are reported as skipped. The review-gate test
 
 On 2026-12-09 the two requirement files were installed from PyPI into an empty virtual environment with no package cache, twice: once without constraints and once with `-c constraints-pinned.txt`. Both installs produced the same 29 packages. In each environment `pip check` reported no broken requirements, all 89 test methods passed with none skipped, and the six archived result files listed under [Regenerating the archived results](#regenerating-the-archived-results) were reproduced byte-for-byte. Both runs were on one machine: CPython 3.12.12, macOS 26.5.1 on arm64, pip 25.0.1, SQLite 3.50.4.
 
+Also on 2026-12-09, the hosted workflow in `.github/workflows/verify.yml` ran on the initial commit `e6579b68074fefd57a8d9d5ad6e969890581e796` and both of its jobs passed: [GitHub Actions run 48244110319](https://github.com/takutakutakkun0420-hue/incident-evidence-review/actions/runs/48244110319). One job used CPython 3.11.18 and the other CPython 3.12.16, each on a GitHub-hosted Ubuntu 26.04.1 LTS x86_64 runner (image `ubuntu-26.04`, version 20261129.15.1) with pip 26.3 and SQLite 3.46.1. In each job the constrained install matched all 29 pinned versions, `pip check` reported no broken requirements, the same 89 test methods passed with none skipped, the deterministic synthetic evaluation printed the figures shown under [Evaluation](#evaluation), and `git diff` found no difference between the six regenerated archived result files and the committed ones. That run covers that commit only. A later commit is covered only by its own run.
+
 | Python | Platform | Status |
 | --- | --- | --- |
 | 3.12.12 | macOS arm64 | Installed and run locally, as described above |
-| 3.12 | Linux x86_64 | Not run. In a resolution-only dry run, pip found wheels for all 29 pinned versions. |
-| 3.11 | Linux x86_64 | Not run. Same dry-run result. |
+| 3.12.16 | Ubuntu 26.04.1 LTS x86_64, GitHub-hosted runner | Passed in the hosted run above, on the initial commit |
+| 3.11.18 | Ubuntu 26.04.1 LTS x86_64, GitHub-hosted runner | Passed in the hosted run above, on the initial commit |
 | 3.10 | Any | Not usable with the pinned file: seven pinned versions require Python 3.11 or later. Not run without it. |
 | Any | Windows, Linux arm64, macOS x86_64 | Not run and not resolved |
 
-Python 3.11 is the intended minimum. It is not a verified one. The workflow file lists 3.11 and 3.12 on Linux. The hosted workflow has not been observed running for this repository.
+Python 3.11 is the intended minimum. The only 3.11 release that has been run is 3.11.18, on the hosted Linux runner. The workflow file lists 3.11 and 3.12 on Linux. Other Python releases, Linux distributions and runner images have not been run. These results describe the listed interpreter, platform and commit combinations only. The test suite and evaluation are deterministic and use synthetic data, and the archived results are replays of stored inputs, so a passing run says nothing about other platforms, production use or live model behavior.
 
 ### Regenerating the archived results
 
